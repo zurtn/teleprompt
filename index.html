@@ -8,8 +8,9 @@
 <title>Teleprompter Vídeo 2</title>
 <style>
   :root{
-    --bg:#07090c; --panel:#10141a; --panel2:#161c24; --line:#262f3b;
-    --text:#f5f7fa; --muted:#9aa7b5; --accent:#e8b33c; --accent-ink:#1a1405;
+    --bg:#07090c; --panel:rgba(13,17,23,.42); --panel2:rgba(24,31,41,.48);
+    --line:rgba(154,167,181,.35);
+    --text:#f5f7fa; --muted:#c3cdd8; --accent:#e8b33c; --accent-ink:#1a1405;
     --guide:rgba(232,179,60,.55);
     --bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
   }
@@ -18,21 +19,24 @@
   body{
     margin:0; background:var(--bg); color:var(--text);
     font-family: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    display:flex; flex-direction:column; overflow:hidden;
-    padding-bottom:var(--bottom);
+    position:relative; height:100dvh; overflow:hidden;
   }
   button{font:inherit; cursor:pointer; min-height:44px; border-radius:12px; border:1px solid var(--line);
-    background:var(--panel2); color:var(--text); padding:10px 16px; font-weight:600}
+    background:var(--panel2); color:var(--text); padding:10px 16px; font-weight:600;
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px)}
   button:hover{border-color:#3a4656}
   button:active{transform:translateY(1px)}
   button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
   button.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
   :focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 
-  /* ---------- barra superior ---------- */
+  /* ---------- barra superior (translúcida, sobre a câmera) ---------- */
   .topbar{
+    position:absolute; top:0; left:0; right:0; z-index:20;
     display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     padding:10px 14px; background:var(--panel); border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    text-shadow:0 1px 8px rgba(0,0,0,.8);
   }
   .topbar .doc{min-width:0; flex:1 1 220px}
   .topbar .doc strong{display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -40,7 +44,7 @@
   .topbar .actions{display:flex; gap:8px; flex-wrap:wrap}
 
   /* ---------- palco ---------- */
-  .stage-wrap{position:relative; flex:1 1 auto; min-height:0; background:#000}
+  .stage-wrap{position:absolute; inset:0; background:#000}
   .stage{position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab}
   .stage.dragging{cursor:grabbing}
   .scroller{position:absolute; left:0; right:0; top:0; will-change:transform; padding:0 20px}
@@ -50,10 +54,10 @@
   }
   .script p{margin:0 0 .9em}
   .script.mirrored{transform:scaleX(-1)}
-  /* esmaece topo e base para o olho ficar na linha de leitura */
-  .fade{position:absolute; left:0; right:0; height:22%; pointer-events:none; z-index:3}
-  .fade.top{top:0; background:linear-gradient(#000 12%, transparent)}
-  .fade.bottom{bottom:0; background:linear-gradient(transparent, #000 88%)}
+  /* esmaece topo e base, sem esconder o enquadramento */
+  .fade{position:absolute; left:0; right:0; height:15%; pointer-events:none; z-index:3}
+  .fade.top{top:0; background:linear-gradient(rgba(0,0,0,.5), transparent)}
+  .fade.bottom{bottom:0; background:linear-gradient(transparent, rgba(0,0,0,.5))}
   .guide{position:absolute; left:0; right:0; top:38%; z-index:4; pointer-events:none;
     border-top:2px solid var(--guide)}
   .guide::before,.guide::after{content:""; position:absolute; top:-7px; border:6px solid transparent}
@@ -68,49 +72,64 @@
     padding:10px 16px; font-weight:700; text-decoration:none; white-space:nowrap}
   [hidden]{display:none !important}
 
-  /* ---------- câmera dentro do teleprompter ---------- */
+  /* ---------- câmera dentro do teleprompter ----------
+     A prévia ocupa exatamente a moldura vertical 9:16 que será gravada,
+     então o enquadramento na tela é o enquadramento do arquivo. */
   #camera{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
     background:#000; opacity:0; pointer-events:none; transition:opacity .3s}
   body.cam-on #camera{opacity:1}
   #camera.mirror-preview{transform:scaleX(-1)}
+  .frame-guide{position:absolute; z-index:4; pointer-events:none; display:none;
+    border:2px solid rgba(232,179,60,.75); border-radius:6px;
+    box-shadow:0 0 0 9999px rgba(0,0,0,.38)}
+  body.cam-on .frame-guide{display:block}
+  .frame-guide span{position:absolute; top:8px; right:8px; padding:3px 9px;
+    border-radius:999px; background:rgba(0,0,0,.55); color:var(--accent);
+    font-size:12px; font-weight:700; letter-spacing:.04em}
   .scrim{position:absolute; inset:0; z-index:1; pointer-events:none;
-    background:rgba(0,0,0,.45); opacity:0; transition:opacity .3s}
+    background:rgba(0,0,0,.25); opacity:0; transition:opacity .3s}
   body.cam-on .scrim{opacity:1}
   .scroller{z-index:2}
   body.cam-on .script{text-shadow:0 2px 18px rgba(0,0,0,.85), 0 1px 3px rgba(0,0,0,.9)}
-  .rec-indicator{position:absolute; top:14px; left:14px; z-index:7; display:none;
+  .rec-indicator{position:absolute; top:88px; left:14px; z-index:7; display:none;
     align-items:center; gap:8px; background:rgba(0,0,0,.6); padding:8px 14px;
     border-radius:999px; font-weight:700; font-variant-numeric:tabular-nums}
   .rec-indicator.show{display:flex}
   .rec-dot{width:12px; height:12px; border-radius:50%; background:#e5484d;
     animation:recpulse 1.2s ease-in-out infinite}
   @keyframes recpulse{50%{opacity:.25}}
-  .cam-status{position:absolute; left:14px; bottom:16px; z-index:7; display:none;
-    max-width:min(540px, calc(100% - 28px)); background:rgba(10,13,18,.92);
+  .cam-status{position:absolute; left:14px; bottom:calc(104px + var(--bottom)); z-index:7; display:none;
+    max-width:min(540px, calc(100% - 28px)); background:rgba(10,13,18,.82);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
     border:1px solid var(--line); border-radius:12px; padding:10px 12px;
     font-size:13.5px; line-height:1.5}
   .cam-status.show{display:block}
   button.record{border-color:#6b3236}
   button.record.recording-now{background:#e5484d; color:#fff; border-color:#e5484d}
-  .playback{position:absolute; inset:0; z-index:9; display:none; background:#000}
+  .playback{position:absolute; inset:0; z-index:40; display:none; background:#000}
   .playback.show{display:block}
   .playback video{width:100%; height:100%; object-fit:contain; background:#000}
   .playback .close{position:absolute; top:14px; right:14px; z-index:2}
 
   .countdown{position:absolute; inset:0; z-index:6; display:none; place-items:center;
-    background:rgba(0,0,0,.55); font-size:min(38vw,240px); font-weight:800; color:var(--accent)}
+    background:rgba(0,0,0,.35); font-size:min(38vw,240px); font-weight:800; color:var(--accent);
+    text-shadow:0 4px 30px rgba(0,0,0,.8)}
   .countdown.show{display:grid}
-  .endmsg{position:absolute; inset:auto 0 12% 0; z-index:6; display:none; text-align:center;
-    font-size:20px; font-weight:700; color:var(--accent); pointer-events:none}
+  .endmsg{position:absolute; inset:auto 12px 24% 12px; z-index:6; display:none; text-align:center;
+    font-size:20px; font-weight:700; color:var(--accent); pointer-events:none;
+    text-shadow:0 2px 14px rgba(0,0,0,.9)}
   .endmsg.show{display:block}
 
-  .progress{position:absolute; left:0; right:0; bottom:0; height:5px; background:#1c232d; z-index:5}
+  .progress{position:absolute; left:0; right:0; bottom:0; height:5px; background:rgba(28,35,45,.6); z-index:25}
   .progress i{display:block; height:100%; width:0; background:var(--accent)}
 
-  /* ---------- transporte ---------- */
+  /* ---------- transporte (translúcido, sobre a câmera) ---------- */
   .transport{
+    position:absolute; left:0; right:0; bottom:0; z-index:20;
     display:flex; align-items:center; gap:14px; flex-wrap:wrap;
     padding:12px 14px calc(12px + var(--bottom)); background:var(--panel); border-top:1px solid var(--line);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    text-shadow:0 1px 8px rgba(0,0,0,.8);
   }
   .play{min-width:118px; height:56px; font-size:17px; border-radius:16px; flex:0 0 auto; white-space:nowrap}
   button{white-space:nowrap}
@@ -122,13 +141,15 @@
   .stats b{color:var(--text)}
 
   /* ---------- painel de roteiro e ajustes ---------- */
-  .panel{display:none; background:var(--panel); border-top:1px solid var(--line);
-    padding:14px; max-height:52dvh; overflow:auto}
+  .panel{display:none; position:absolute; left:0; right:0; bottom:0; z-index:30;
+    background:rgba(13,17,23,.8); border-top:1px solid var(--line);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    padding:14px calc(14px) calc(14px + var(--bottom)); max-height:64dvh; overflow:auto}
   .panel.open{display:block}
   .panel h2{font-size:14px; margin:0 0 8px; letter-spacing:.02em}
   .panel textarea{
     width:100%; min-height:180px; resize:vertical; border-radius:12px; padding:14px;
-    background:#0b0f14; color:var(--text); border:1px solid var(--line);
+    background:rgba(11,15,20,.78); color:var(--text); border:1px solid var(--line);
     font:400 16px/1.55 ui-sans-system, system-ui, sans-serif;
   }
   .panel .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center}
@@ -140,15 +161,22 @@
   /* modo gravação: some com as barras enquanto rola */
   body.recording .topbar, body.recording .transport, body.recording .panel{
     opacity:0; pointer-events:none; transition:opacity .35s}
-  body.recording .stage-wrap{flex:1}
   .topbar,.transport{transition:opacity .35s}
 
   @media (max-width:640px){
     .script{font-size:34px}
+    .topbar{padding:8px 10px; gap:8px}
     .topbar .doc span{display:none}
-    .play{min-width:108px}
-    .topbar .doc strong{white-space:normal}
-    .stats{order:5; width:100%}
+    .topbar .doc strong{white-space:normal; font-size:14px}
+    .topbar .actions{gap:6px}
+    button{padding:8px 12px; font-size:14.5px}
+    .transport{gap:8px 10px; padding:10px 12px calc(10px + var(--bottom))}
+    .play{min-width:104px; height:50px}
+    .ctl{gap:8px}
+    input[type="range"]{height:36px}
+    .stats{order:5; width:100%; font-size:12.5px}
+    .rec-indicator{top:158px}
+    .cam-status{bottom:calc(196px + var(--bottom))}
   }
   @media (prefers-reduced-motion: reduce){
     .topbar,.transport,#camera,.scrim{transition:none}
@@ -161,7 +189,7 @@
 <header class="topbar">
   <div class="doc">
     <strong>Vídeo 2 — O mundo está trocando o dinheiro físico pelo dinheiro programável</strong>
-    <span>Ligue a câmera, ajuste a velocidade e toque em Gravar: o roteiro rola sobre a sua imagem, na linha dourada.</span>
+    <span>Ligue a câmera e toque em Gravar: vídeo vertical 9:16, sem limite de tempo. A moldura dourada é exatamente o que será gravado.</span>
   </div>
   <div class="actions">
     <button id="btnCamera" aria-pressed="false">Ligar câmera</button>
@@ -176,6 +204,7 @@
   <div class="stage" id="stage" aria-label="Área de leitura do teleprompter. Arraste para avançar ou voltar o texto.">
     <video id="camera" autoplay muted playsinline aria-label="Imagem da câmera"></video>
     <div class="scrim" id="scrim"></div>
+    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16</span></div>
     <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
     <div class="fade top"></div>
     <div class="fade bottom"></div>
@@ -183,7 +212,7 @@
     <div class="rec-indicator" id="recIndicator"><span class="rec-dot"></span><span id="recTime">0:00</span></div>
     <div class="cam-status" id="camStatus" role="status" aria-live="polite"></div>
     <div class="countdown" id="countdown" aria-live="assertive"></div>
-    <div class="endmsg" id="endmsg">Fim do roteiro — toque em Reiniciar para gravar de novo</div>
+    <div class="endmsg" id="endmsg">Fim do roteiro</div>
     <div class="progress"><i id="progressBar"></i></div>
   </div>
   <div class="playback" id="playback">
@@ -214,8 +243,8 @@
     </div>
     <div class="ctl">
       <label for="scrimRange">Escurecer fundo</label>
-      <input type="range" id="scrimRange" min="0" max="85" step="5" value="45">
-      <output id="scrimOut">45%</output>
+      <input type="range" id="scrimRange" min="0" max="85" step="5" value="25">
+      <output id="scrimOut">25%</output>
     </div>
     <div class="row" style="margin-top:0">
       <button id="btnCountdown" aria-pressed="true">Contagem 3-2-1</button>
@@ -225,7 +254,9 @@
 
   <p class="hint" style="margin:14px 0 0">
     Com a câmera ligada, <strong>Gravar</strong> volta o roteiro ao início, faz a contagem e
-    começa a gravar imagem e voz enquanto o texto rola. Ao parar, toque em
+    grava imagem e voz em <strong>vertical 9:16</strong>, dentro da moldura dourada, enquanto o
+    texto rola. A gravação <strong>não tem limite de tempo</strong> e não para sozinha quando o
+    roteiro acaba: ela só termina quando você tocar em <strong>Parar</strong>. Depois, toque em
     <strong>Baixar vídeo</strong> para salvar o arquivo neste aparelho. O texto do
     teleprompter não entra no vídeo gravado: ele só aparece para você.
   </p>
@@ -302,6 +333,7 @@
       guideEl = document.getElementById("guide"),
       progressBar = document.getElementById("progressBar"),
       cameraEl = document.getElementById("camera"),
+      frameGuideEl = document.getElementById("frameGuide"),
       scrimEl = document.getElementById("scrim"),
       scrimRange = document.getElementById("scrimRange"),
       scrimOut = document.getElementById("scrimOut"),
@@ -334,6 +366,11 @@
   var recStartedAt = 0, recTimer = null;
   var lastVideoUrl = null, lastVideoExt = "webm";
   var statusTimer = null;
+  /* gravação vertical: a câmera é desenhada num canvas 9:16 e é esse
+     canvas (com o áudio do microfone) que o MediaRecorder grava */
+  var recCanvas = null, recCtx = null, recCanvasTrack = null;
+  var recDrawId = null, recLastDraw = 0, recSize = "";
+  var wakeLock = null;
 
   function speed(){ return Number(speedEl.value); }
 
@@ -358,9 +395,26 @@
     measure();
   }
 
+  /* moldura vertical 9:16 centrada: prévia, véu e borda ocupam a mesma
+     área que será recortada para o arquivo gravado */
+  function layoutFrame(){
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var fw = Math.min(w, h * 9 / 16), fh = fw * 16 / 9;
+    var left = (w - fw) / 2, top = (h - fh) / 2;
+    [cameraEl, scrimEl, frameGuideEl].forEach(function(el){
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+      el.style.width = fw + "px";
+      el.style.height = fh + "px";
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+    });
+  }
+
   function measure(){
     var stageH = stage.clientHeight;
     var guideY = stageH * GUIDE;
+    layoutFrame();
     // começa com a primeira linha sobre a guia; termina com a última sobre a guia
     total = Math.max(0, scriptEl.offsetHeight - fontSize()*1.45);
     scroller.style.paddingTop = guideY + "px";
@@ -378,6 +432,9 @@
     var elapsed = offset/speed();
     statsEl.innerHTML = "<b>" + fmtTime(elapsed) + "</b> de <b>" +
       fmtTime(total/speed()) + "</b> · faltam " + fmtTime(remain);
+    endmsgEl.textContent = recording
+      ? "Fim do roteiro — a gravação continua até você tocar em Parar"
+      : "Fim do roteiro — toque em Reiniciar para ler de novo";
     endmsgEl.classList.toggle("show", total>0 && offset>=total && !playing);
   }
 
@@ -389,10 +446,13 @@
     offset += speed()*dt;
     if(offset >= total){
       offset = total;
-      apply();
+      /* o fim do roteiro NÃO encerra a gravação: ela segue sem limite
+         de tempo até o toque em Parar */
       pause();
       showControls();
-      if(recording) stopRecording(true);
+      if(recording)
+        showStatus("Fim do roteiro. A gravação continua, sem limite de tempo: " +
+          "toque em Parar quando terminar de falar.", true);
       return;
     }
     apply();
@@ -574,11 +634,13 @@
   }
 
   function videoConstraints(){
-    var portrait = window.innerHeight > window.innerWidth;
+    /* sempre pede imagem vertical, mesmo com o aparelho deitado; se o
+       navegador entregar horizontal mesmo assim, o canvas 9:16 recorta */
     return {
       facingMode: { ideal: facing },
-      width:  { ideal: portrait ? 1080 : 1920 },
-      height: { ideal: portrait ? 1920 : 1080 },
+      width:  { ideal: 1080 },
+      height: { ideal: 1920 },
+      aspectRatio: { ideal: 9 / 16 },
       frameRate: { ideal: 30 }
     };
   }
@@ -616,7 +678,7 @@
     btnFlip.disabled = recording;
     if(window.MediaRecorder){
       btnRecord.disabled = false;
-      btnRecord.title = "Gravar imagem e voz enquanto o roteiro rola";
+      btnRecord.title = "Gravar em vertical 9:16, sem limite de tempo";
     } else {
       btnRecord.disabled = true;
       btnRecord.title = "Este navegador mostra a câmera, mas não grava vídeo";
@@ -626,7 +688,8 @@
       if(stream === s) stopCamera();
     });
     if(withAudio)
-      showStatus("Câmera e microfone ligados. Ajuste o enquadramento e toque em Gravar.");
+      showStatus("Câmera e microfone ligados. O que está dentro da moldura dourada " +
+        "é o vídeo vertical que será gravado. Ajuste o enquadramento e toque em Gravar.");
     else
       showStatus("Câmera ligada sem microfone: o vídeo sai sem voz. " +
         "Permita o microfone nas configurações do navegador para gravar com áudio.", true);
@@ -649,7 +712,7 @@
   }
 
   function stopCamera(){
-    if(recording) stopRecording(false);
+    if(recording) stopRecording();
     if(stream) stream.getTracks().forEach(function(t){ t.stop(); });
     stream = null;
     cameraEl.srcObject = null;
@@ -689,7 +752,7 @@
   }
 
   function recordFlow(){
-    if(recording){ stopRecording(false); pause(); return; }
+    if(recording){ stopRecording(); pause(); return; }
     if(counting && pendingRecord){ toggle(); return; }
     if(!stream){
       showStatus("Ligue a câmera primeiro, depois toque em Gravar.", true);
@@ -712,16 +775,98 @@
     });
   }
 
+  /* mantém a tela acesa durante a gravação, para ela não ser interrompida
+     pelo bloqueio automático em vídeos longos */
+  function acquireWakeLock(){
+    if(!navigator.wakeLock || wakeLock) return;
+    navigator.wakeLock.request("screen").then(function(w){
+      wakeLock = w;
+      w.addEventListener("release", function(){
+        if(wakeLock === w) wakeLock = null;
+      });
+    }).catch(function(){});
+  }
+  function releaseWakeLock(){
+    if(!wakeLock) return;
+    var w = wakeLock;
+    wakeLock = null;
+    if(w.release) w.release().catch(function(){});
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(recording && document.visibilityState === "visible") acquireWakeLock();
+  });
+
+  /* recorte central 9:16 da imagem da câmera, desenhado num canvas;
+     é esse canvas que é gravado, então o arquivo sai vertical sempre */
+  function drawVerticalFrame(ts){
+    recDrawId = requestAnimationFrame(drawVerticalFrame);
+    if(ts && ts - recLastDraw < 33) return; /* cerca de 30 quadros/s */
+    recLastDraw = ts || 0;
+    var vw = cameraEl.videoWidth, vh = cameraEl.videoHeight;
+    if(!vw || !vh || !recCtx) return;
+    var sw, sh;
+    if(vw / vh > 9 / 16){ sh = vh; sw = vh * 9 / 16; }
+    else { sw = vw; sh = vw * 16 / 9; }
+    recCtx.drawImage(cameraEl, (vw - sw) / 2, (vh - sh) / 2, sw, sh,
+      0, 0, recCanvas.width, recCanvas.height);
+  }
+
+  function stopVerticalCanvas(){
+    if(recDrawId) cancelAnimationFrame(recDrawId);
+    recDrawId = null;
+    if(recCanvasTrack) recCanvasTrack.stop();
+    recCanvasTrack = null;
+    recCanvas = null;
+    recCtx = null;
+  }
+
+  /* devolve o stream a gravar: canvas vertical + microfone.
+     Se o navegador não suportar canvas.captureStream, grava a câmera
+     direto (que já foi pedida em vertical nas constraints). */
+  function recordingStream(){
+    recSize = "";
+    var vw = cameraEl.videoWidth, vh = cameraEl.videoHeight;
+    if(!vw || !vh){
+      var vt = stream.getVideoTracks()[0];
+      var st = vt && vt.getSettings ? vt.getSettings() : {};
+      vw = st.width || 0; vh = st.height || 0;
+    }
+    if(!vw || !vh || !document.createElement("canvas").captureStream)
+      return { stream: stream, bitrate: 6000000, vertical: false };
+    var cropW, cropH;
+    if(vw / vh > 9 / 16){ cropH = vh; cropW = vh * 9 / 16; }
+    else { cropW = vw; cropH = vw * 16 / 9; }
+    var scale = Math.min(1, 1080 / cropW, 1920 / cropH);
+    var cw = Math.max(2, Math.round(cropW * scale / 2) * 2);
+    var ch = Math.max(2, Math.round(cropH * scale / 2) * 2);
+    recCanvas = document.createElement("canvas");
+    recCanvas.width = cw;
+    recCanvas.height = ch;
+    recCtx = recCanvas.getContext("2d");
+    drawVerticalFrame(0);
+    var canvasStream = recCanvas.captureStream(30);
+    recCanvasTrack = canvasStream.getVideoTracks()[0];
+    recSize = cw + "×" + ch;
+    var tracks = [recCanvasTrack].concat(stream.getAudioTracks());
+    return {
+      stream: new MediaStream(tracks),
+      bitrate: Math.max(2500000, Math.min(6500000, Math.round(cw * ch * 2.8))),
+      vertical: true
+    };
+  }
+
   function beginRecorder(){
     var mime = pickMime();
+    var source = recordingStream();
     recChunks = [];
     try{
-      recorder = new MediaRecorder(stream, mime ? {
-        mimeType: mime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000
+      recorder = new MediaRecorder(source.stream, mime ? {
+        mimeType: mime, videoBitsPerSecond: source.bitrate, audioBitsPerSecond: 128000
       } : undefined);
     }catch(e){
-      try{ recorder = new MediaRecorder(stream); }
+      try{ recorder = new MediaRecorder(source.stream); }
       catch(e2){
+        stopVerticalCanvas();
         btnRecord.textContent = "Gravar";
         showStatus("Este navegador não conseguiu iniciar a gravação de vídeo.", true);
         return;
@@ -732,15 +877,27 @@
       if(e.data && e.data.size) recChunks.push(e.data);
     };
     recorder.onstop = finalizeRecording;
+    recorder.onerror = function(){
+      if(recording){
+        showStatus("A gravação foi interrompida pelo navegador. " +
+          "O que foi gravado até aqui está sendo preparado para baixar.", true);
+        stopRecording();
+      }
+    };
     recorder.start(1000);
     recording = true;
     recStartedAt = Date.now();
+    acquireWakeLock();
     recIndicator.classList.add("show");
     btnRecord.classList.add("recording-now");
     btnFlip.disabled = true;
     updateRecClock();
     recTimer = setInterval(updateRecClock, 500);
-    showStatus("Gravando. Toque na tela para trazer os controles de volta e parar quando quiser.");
+    showStatus(source.vertical
+      ? "Gravando em vertical " + recSize + ", sem limite de tempo. " +
+        "Toque na tela para trazer os controles de volta e parar quando quiser."
+      : "Gravando, sem limite de tempo. Toque na tela para trazer os " +
+        "controles de volta e parar quando quiser.");
   }
 
   function updateRecClock(){
@@ -749,7 +906,9 @@
     btnRecord.textContent = "Parar " + t;
   }
 
-  function stopRecording(auto){
+  /* só o toque em Parar (ou desligar a câmera) encerra a gravação;
+     não há limite de tempo nem parada automática no fim do roteiro */
+  function stopRecording(){
     if(!recording) return;
     recording = false;
     clearInterval(recTimer);
@@ -758,10 +917,13 @@
     btnRecord.textContent = "Gravar";
     btnFlip.disabled = !stream;
     if(recorder && recorder.state !== "inactive") recorder.stop();
-    if(auto) showStatus("Fim do roteiro: gravação encerrada. Toque em Baixar vídeo para salvar.");
+    else finalizeRecording();
+    apply();
   }
 
   function finalizeRecording(){
+    stopVerticalCanvas();
+    releaseWakeLock();
     var type = (recorder && recorder.mimeType) || ("video/" + lastVideoExt);
     var blob = new Blob(recChunks, { type: type });
     recChunks = [];
@@ -778,7 +940,8 @@
     btnDownload.setAttribute("download", name);
     btnDownload.hidden = false;
     btnWatch.hidden = false;
-    showStatus("Gravação pronta (" + fmtTime((Date.now()-recStartedAt)/1000) +
+    showStatus("Gravação pronta" + (recSize ? " em vertical " + recSize : "") +
+      " (" + fmtTime((Date.now()-recStartedAt)/1000) +
       "). Toque em Baixar vídeo para salvar o arquivo neste aparelho.", true);
     showControls();
   }
