@@ -208,7 +208,7 @@
   <div class="stage" id="stage" aria-label="Área de leitura do teleprompter. Arraste para avançar ou voltar o texto.">
     <video id="camera" autoplay muted playsinline aria-label="Imagem da câmera"></video>
     <div class="scrim" id="scrim"></div>
-    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16 · v6</span></div>
+    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16 · v7</span></div>
     <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
     <div class="fade top"></div>
     <div class="fade bottom"></div>
@@ -297,17 +297,17 @@
   "use strict";
 
   var ROTEIRO = [
-    "Imagina um dinheiro que pode vencer. Que só funciona em determinado lugar. Ou que só pode ser gasto com aquilo que alguém autorizou.",
-    "Parece exagero, mas esse dinheiro já está sendo testado no mundo.",
-    "Na Índia, a rupia digital programável pode ter prazo de validade, limite de localização e até tipo de comércio definido. Na China, o yuan digital já passou de quatro bilhões de transações. E, segundo o Banco de Compensações Internacionais, oitenta e dois de cento e quatro bancos centrais já trabalham com moeda digital ou dinheiro tokenizado.",
-    "Ou seja, isso não é uma teoria distante. É o sistema financeiro sendo redesenhado diante dos nossos olhos.",
-    "Aqui no Brasil, nós já temos o Pix. O split payment está chegando com a reforma tributária. O Drex está em construção. E ainda existe um projeto para limitar o uso do dinheiro em espécie.",
-    "Separadamente, cada medida pode parecer apenas modernização. Mas, quando você junta todas as peças, a pergunta muda.",
-    "Porque o dinheiro vivo tem uma característica simples: ele não pede permissão. Não depende de sinal, de aplicativo, de conta ou de autorização para funcionar.",
-    "E atenção: defender privacidade não é defender sonegação. Quem comete crime tem que ser investigado e punido. O problema é tratar todo cidadão honesto como suspeito.",
-    "A pergunta não é se o dinheiro vai ficar digital. Ele já está ficando.",
-    "A pergunta é: quando isso acontecer, você ainda vai ter escolha? Ou todo pagamento da sua vida vai precisar passar por uma tela, uma conta e uma autorização?",
-    "E você, acha que limitar o dinheiro em espécie é só combate ao crime ou também é perda de liberdade?"
+    "Você já imaginou um dinheiro que vence? Que só funciona num bairro, numa loja, ou que desaparece se você não gastar a tempo?",
+    "Pois é. Esse dinheiro já existe. E não é ficção, é política pública em vários países.",
+    "Começa pela China. O yuan digital já passou de quatro bilhões de transações. Lá, o dinheiro do celular não é só pagamento, é registro: quem pagou, quem recebeu, quando e onde.",
+    "Na Índia, a rupia digital foi além: já testam dinheiro programável, com prazo de validade, limite de localização e até o tipo de comércio onde ele pode ser gasto. O dinheiro deixa de ser seu e passa a ter regra embutida.",
+    "Na Europa, o euro digital avança com piloto previsto para dois mil e vinte e sete. Na Rússia, o rublo digital já começou a ser implantado pelos maiores bancos e varejistas.",
+    "E não é caso isolado. Segundo o Banco de Compensações Internacionais, oitenta e dois de cento e quatro bancos centrais do mundo já trabalham com moeda digital ou dinheiro tokenizado.",
+    "Ou seja: o mundo inteiro está trocando o dinheiro físico pelo dinheiro programável. E o Brasil está no mesmo caminho, com Pix, split payment, Drex e um projeto para limitar o dinheiro em espécie.",
+    "Agora, atenção: defender privacidade não é defender sonegação. Quem comete crime tem que ser investigado e punido. O problema é tratar todo cidadão honesto como suspeito.",
+    "Porque o dinheiro vivo tem uma virtude simples: ele não pede permissão. Não depende de sinal, de aplicativo nem de autorização para funcionar.",
+    "A pergunta não é se o dinheiro vai ficar digital. Ele já está ficando, no mundo inteiro.",
+    "A pergunta é: quando ele for totalmente programável, quem vai escrever as regras do seu dinheiro? Você, ou o Estado?"
   ].join("\n\n");
 
   var stage = document.getElementById("stage"),
