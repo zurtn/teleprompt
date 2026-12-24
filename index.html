@@ -137,7 +137,7 @@
   .ctl label{font-size:13px; color:var(--muted); font-weight:600; white-space:nowrap}
   .ctl output{font-size:13px; font-variant-numeric:tabular-nums; min-width:64px; color:var(--text)}
   input[type="range"]{flex:1; min-width:90px; height:44px; accent-color:var(--accent); cursor:pointer}
-  .stats{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .stats{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
   .stats b{color:var(--text)}
 
   /* ---------- painel de roteiro e ajustes ---------- */
@@ -352,6 +352,7 @@
   var GUIDE = 0.38;           // linha de leitura a 38% da altura
   var offset = 0;             // px já rolados
   var total = 0;              // px até o fim
+  var scriptSeconds = 0;      // tempo estimado de fala do roteiro inteiro
   var playing = false;
   var counting = false;
   var rafId = null, lastTs = null, hideTimer = null, countTimer = null;
@@ -390,9 +391,24 @@
       scriptEl.appendChild(p);
     });
     var words = (text.match(/\S+/g) || []).length;
+    scriptSeconds = words/2.35;
     wordCountEl.textContent = words + " palavras · cerca de " +
-      fmtTime(words/2.35) + " falando em ritmo natural";
+      fmtTime(scriptSeconds) + " falando em ritmo natural";
     measure();
+    calibrateSpeed();
+  }
+
+  /* A velocidade padrão é calibrada para a rolagem durar o tempo
+     estimado de fala do roteiro (382 palavras ≈ 2:43). Antes ela era
+     fixa e o texto acabava em 1:47, bem antes de terminar de falar.
+     Mudar fonte, largura ou espaçamento recalibra para manter essa
+     duração; mexer no controle de velocidade depois disso vale como
+     ajuste manual e muda o tempo restante mostrado. */
+  function calibrateSpeed(){
+    if(!total || !scriptSeconds) return;
+    var v = Math.round(total/scriptSeconds);
+    speedEl.value = Math.max(12, Math.min(110, v));
+    syncSpeed();
   }
 
   /* moldura vertical 9:16 centrada: prévia, véu e borda ocupam a mesma
@@ -429,9 +445,9 @@
     scroller.style.transform = "translateY(" + (-offset) + "px)";
     progressBar.style.width = (total ? (offset/total*100) : 0) + "%";
     var remain = total ? (total-offset)/speed() : 0;
-    var elapsed = offset/speed();
-    statsEl.innerHTML = "<b>" + fmtTime(elapsed) + "</b> de <b>" +
-      fmtTime(total/speed()) + "</b> · faltam " + fmtTime(remain);
+    var pct = total ? Math.round(offset/total*100) : 0;
+    statsEl.innerHTML = "<b>" + pct + "%</b> do roteiro lido · faltam cerca de <b>" +
+      fmtTime(remain) + "</b> de leitura nesta velocidade";
     endmsgEl.textContent = recording
       ? "Fim do roteiro — a gravação continua até você tocar em Parar"
       : "Fim do roteiro — toque em Reiniciar para ler de novo";
@@ -565,16 +581,19 @@
     scriptEl.style.fontSize = fontSize() + "px";
     fontOut.textContent = fontSize() + " px";
     measure();
+    calibrateSpeed();
   });
   widthEl.addEventListener("input", function(){
     scriptEl.style.maxWidth = widthEl.value + "px";
     widthOut.textContent = widthEl.value + " px";
     measure();
+    calibrateSpeed();
   });
   leadingEl.addEventListener("input", function(){
     scriptEl.style.lineHeight = leadingEl.value;
     leadingOut.textContent = Number(leadingEl.value).toFixed(2).replace(".", ",");
     measure();
+    calibrateSpeed();
   });
 
   btnPlay.addEventListener("click", toggle);
@@ -997,7 +1016,7 @@
     fontEl.value = 34;
     scriptEl.style.fontSize = "34px";
     fontOut.textContent = "34 px";
-    speedEl.value = 55; /* linhas mais curtas no celular: mantém ~2 min de leitura */
+    /* a velocidade não é fixa: calibrateSpeed() ajusta pela duração da fala */
   }
 
   editor.value = ROTEIRO;
