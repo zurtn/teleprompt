@@ -208,7 +208,7 @@
   <div class="stage" id="stage" aria-label="Área de leitura do teleprompter. Arraste para avançar ou voltar o texto.">
     <video id="camera" autoplay muted playsinline aria-label="Imagem da câmera"></video>
     <div class="scrim" id="scrim"></div>
-    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16 · v5</span></div>
+    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16 · v6</span></div>
     <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
     <div class="fade top"></div>
     <div class="fade bottom"></div>
@@ -297,15 +297,17 @@
   "use strict";
 
   var ROTEIRO = [
-    "No vídeo anterior, eu falei do projeto que pode limitar o uso de dinheiro em espécie aqui no Brasil. Agora olha o tamanho da direção que o mundo está tomando.",
-    "Segundo o Banco de Compensações Internacionais, oitenta e dois de cento e quatro bancos centrais pesquisados já trabalham com moeda digital de banco central ou com a versão tokenizada do dinheiro entre bancos. Isso é setenta e nove por cento. Não é uma teoria solta. É a infraestrutura do dinheiro sendo redesenhada.",
-    "Na China, o yuan digital já acumulou quatro bilhões e trezentos milhões de transações até setembro deste ano. Na Rússia, o rublo digital entrou em implantação ampla em setembro, começando pelos maiores bancos e grandes varejistas. Na Europa, o euro digital avançou no acordo político, com piloto previsto para dois mil e vinte e sete.",
-    "E presta atenção na Índia. Lá, a rupia digital programável pode ter data de validade, limite por localização, tipo de comércio e até destinatário específico. Ou seja, não é só dinheiro digital. É dinheiro com regra embutida.",
-    "Aqui no Brasil, a gente já tem Pix, split payment chegando na reforma tributária, Drex em construção e um projeto para limitar o dinheiro vivo. Cada peça, sozinha, pode ser vendida como modernização, segurança ou combate à sonegação. O problema é o conjunto.",
-    "Porque dinheiro em espécie tem uma característica que nenhum aplicativo entrega do mesmo jeito: ele funciona sem pedir permissão, sem depender de sinal, sem revelar cada compra e sem poder ser programado para vencer, travar ou só funcionar onde alguém autorizou.",
-    "E aqui tem uma linha importante: privacidade não garante invisibilidade, e privacidade é diferente de sonegação. O Estado pode fiscalizar, investigar e punir quem comete crime. O que não faz sentido é tratar todo cidadão como suspeito e retirar de todo mundo uma forma privada e simples de pagar.",
-    "A pergunta não é se o dinheiro vai ficar digital. Ele já está ficando. A pergunta é se, no caminho, a gente vai preservar uma saída física para o cidadão ou se vai aceitar, aos poucos, que todo pagamento precise passar por uma tela, uma conta e uma autorização.",
-    "E tu, ainda achas que limitar o dinheiro em espécie é só combate ao crime ou já percebeste que isso muda a liberdade de todo mundo?"
+    "Imagina um dinheiro que pode vencer. Que só funciona em determinado lugar. Ou que só pode ser gasto com aquilo que alguém autorizou.",
+    "Parece exagero, mas esse dinheiro já está sendo testado no mundo.",
+    "Na Índia, a rupia digital programável pode ter prazo de validade, limite de localização e até tipo de comércio definido. Na China, o yuan digital já passou de quatro bilhões de transações. E, segundo o Banco de Compensações Internacionais, oitenta e dois de cento e quatro bancos centrais já trabalham com moeda digital ou dinheiro tokenizado.",
+    "Ou seja, isso não é uma teoria distante. É o sistema financeiro sendo redesenhado diante dos nossos olhos.",
+    "Aqui no Brasil, nós já temos o Pix. O split payment está chegando com a reforma tributária. O Drex está em construção. E ainda existe um projeto para limitar o uso do dinheiro em espécie.",
+    "Separadamente, cada medida pode parecer apenas modernização. Mas, quando você junta todas as peças, a pergunta muda.",
+    "Porque o dinheiro vivo tem uma característica simples: ele não pede permissão. Não depende de sinal, de aplicativo, de conta ou de autorização para funcionar.",
+    "E atenção: defender privacidade não é defender sonegação. Quem comete crime tem que ser investigado e punido. O problema é tratar todo cidadão honesto como suspeito.",
+    "A pergunta não é se o dinheiro vai ficar digital. Ele já está ficando.",
+    "A pergunta é: quando isso acontecer, você ainda vai ter escolha? Ou todo pagamento da sua vida vai precisar passar por uma tela, uma conta e uma autorização?",
+    "E você, acha que limitar o dinheiro em espécie é só combate ao crime ou também é perda de liberdade?"
   ].join("\n\n");
 
   var stage = document.getElementById("stage"),
@@ -404,8 +406,7 @@
   }
 
   /* A velocidade padrão é calibrada para a rolagem durar o tempo
-     estimado de fala do roteiro (382 palavras ≈ 2:43). Antes ela era
-     fixa e o texto acabava em 1:47, bem antes de terminar de falar.
+     estimado de fala do roteiro carregado.
      Mudar fonte, largura ou espaçamento recalibra para manter essa
      duração; mexer no controle de velocidade depois disso vale como
      ajuste manual e muda o tempo restante mostrado. */
