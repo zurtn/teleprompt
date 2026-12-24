@@ -79,6 +79,10 @@
     background:#000; opacity:0; pointer-events:none; transition:opacity .3s}
   body.cam-on #camera{opacity:1}
   #camera.mirror-preview{transform:scaleX(-1)}
+  /* canvas de gravação: fica no documento (invisível) porque alguns
+     navegadores só capturam quadros de canvas presente na página */
+  #recCanvas{position:absolute; left:0; top:0; width:90px; height:160px;
+    opacity:0; pointer-events:none; z-index:0}
   .frame-guide{position:absolute; z-index:4; pointer-events:none; display:none;
     border:2px solid rgba(232,179,60,.75); border-radius:6px;
     box-shadow:0 0 0 9999px rgba(0,0,0,.38)}
@@ -204,7 +208,7 @@
   <div class="stage" id="stage" aria-label="Área de leitura do teleprompter. Arraste para avançar ou voltar o texto.">
     <video id="camera" autoplay muted playsinline aria-label="Imagem da câmera"></video>
     <div class="scrim" id="scrim"></div>
-    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16</span></div>
+    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16 · v5</span></div>
     <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
     <div class="fade top"></div>
     <div class="fade bottom"></div>
@@ -370,7 +374,8 @@
   /* gravação vertical: a câmera é desenhada num canvas 9:16 e é esse
      canvas (com o áudio do microfone) que o MediaRecorder grava */
   var recCanvas = null, recCtx = null, recCanvasTrack = null;
-  var recDrawId = null, recLastDraw = 0, recSize = "";
+  var recDrawId = null, recDrawTimer = null, recLastDraw = 0, recSize = "";
+  var recPrepared = null;     // canvas vertical preparado antes da contagem
   var wakeLock = null;
 
   function speed(){ return Number(speedEl.value); }
@@ -514,13 +519,16 @@
     if(counting){
       clearInterval(countTimer); counting=false; pendingRecord=false;
       countdownEl.classList.remove("show");
+      stopVerticalCanvas();
+      btnRecord.textContent = "Gravar";
+      btnFlip.disabled = !stream;
       return;
     }
     playing ? pause() : play();
   }
 
   function restart(){
-    if(counting){ clearInterval(countTimer); counting=false; pendingRecord=false; countdownEl.classList.remove("show"); }
+    if(counting){ clearInterval(countTimer); counting=false; pendingRecord=false; countdownEl.classList.remove("show"); stopVerticalCanvas(); btnRecord.textContent = "Gravar"; }
     var wasPlaying = playing;
     pause();
     offset = 0; apply();
@@ -664,6 +672,19 @@
     };
   }
 
+  /* pede a câmera já em vertical exato (1080×1920, depois 720×1280);
+     só se o aparelho não tiver esse formato é que aceita a preferência
+     genérica, e aí quem garante o vertical é o recorte no canvas */
+  function videoAttempts(){
+    return [
+      { facingMode: { ideal: facing }, width: { exact: 1080 },
+        height: { exact: 1920 }, frameRate: { ideal: 30 } },
+      { facingMode: { ideal: facing }, width: { exact: 720 },
+        height: { exact: 1280 }, frameRate: { ideal: 30 } },
+      videoConstraints()
+    ];
+  }
+
   function startStream(){
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       showStatus("Este navegador não liberou a câmera nesta página. Abra o teleprompter " +
@@ -672,16 +693,22 @@
     }
     btnCamera.disabled = true;
     btnCamera.textContent = "Ligando câmera...";
-    navigator.mediaDevices.getUserMedia({
-      video: videoConstraints(),
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-    }).then(function(s){ onStream(s, true); })
-    .catch(function(){
-      /* sem microfone ainda dá para gravar a imagem */
-      navigator.mediaDevices.getUserMedia({ video: videoConstraints() })
-        .then(function(s){ onStream(s, false); })
-        .catch(cameraError);
-    });
+    var attempts = videoAttempts();
+    var audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    function attempt(i, withAudio){
+      navigator.mediaDevices.getUserMedia({
+        video: attempts[i],
+        audio: withAudio ? audio : false
+      }).then(function(s){ onStream(s, withAudio); })
+      .catch(function(err){
+        var over = err && (err.name === "OverconstrainedError" ||
+                           err.name === "ConstraintNotSatisfiedError");
+        if(over && i + 1 < attempts.length) attempt(i + 1, withAudio);
+        else if(withAudio) attempt(0, false); /* sem microfone ainda grava a imagem */
+        else cameraError(err);
+      });
+    }
+    attempt(0, true);
   }
 
   function onStream(s, withAudio){
@@ -706,9 +733,12 @@
     if(vt) vt.addEventListener("ended", function(){
       if(stream === s) stopCamera();
     });
+    var vs = vt && vt.getSettings ? vt.getSettings() : {};
+    var camSize = vs.width && vs.height ? " (" + vs.width + "×" + vs.height + ")" : "";
     if(withAudio)
-      showStatus("Câmera e microfone ligados. O que está dentro da moldura dourada " +
-        "é o vídeo vertical que será gravado. Ajuste o enquadramento e toque em Gravar.");
+      showStatus("Câmera e microfone ligados" + camSize + ". A gravação sai " +
+        "vertical 9:16: o que está dentro da moldura dourada é o vídeo que " +
+        "será gravado. Ajuste o enquadramento e toque em Gravar.");
     else
       showStatus("Câmera ligada sem microfone: o vídeo sai sem voz. " +
         "Permita o microfone nas configurações do navegador para gravar com áudio.", true);
@@ -731,7 +761,9 @@
   }
 
   function stopCamera(){
+    pendingRecord = false;
     if(recording) stopRecording();
+    else stopVerticalCanvas();
     if(stream) stream.getTracks().forEach(function(t){ t.stop(); });
     stream = null;
     cameraEl.srcObject = null;
@@ -789,8 +821,33 @@
     btnWatch.hidden = true;
     pendingRecord = true;
     btnRecord.textContent = "Preparando...";
-    play(function(){
-      if(pendingRecord){ pendingRecord = false; beginRecorder(); }
+    btnFlip.disabled = true;
+    /* prepara o canvas vertical já antes da contagem, para o navegador
+       estar capturando quadros quando a gravação começar */
+    recPrepared = prepareVerticalCanvas();
+    var begin = function(){
+      play(function(){
+        if(pendingRecord){ pendingRecord = false; beginRecorder(); }
+      });
+    };
+    if(recPrepared) begin();
+    else forcePortraitTrack().then(begin, begin);
+  }
+
+  /* último recurso, quando o navegador não captura canvas: manda a
+     própria câmera entregar imagem vertical recortada, em vez de
+     gravar horizontal sem avisar */
+  function forcePortraitTrack(){
+    var vt = stream && stream.getVideoTracks()[0];
+    if(!vt || !vt.applyConstraints) return Promise.resolve();
+    return vt.applyConstraints({
+      width: { exact: 720 }, height: { exact: 1280 },
+      aspectRatio: { exact: 9 / 16 }, resizeMode: "crop-and-scale"
+    }).catch(function(){
+      return vt.applyConstraints({
+        width: { ideal: 720 }, height: { ideal: 1280 },
+        aspectRatio: { ideal: 9 / 16 }
+      }).catch(function(){});
     });
   }
 
@@ -816,55 +873,85 @@
   });
 
   /* recorte central 9:16 da imagem da câmera, desenhado num canvas;
-     é esse canvas que é gravado, então o arquivo sai vertical sempre */
-  function drawVerticalFrame(ts){
-    recDrawId = requestAnimationFrame(drawVerticalFrame);
-    if(ts && ts - recLastDraw < 33) return; /* cerca de 30 quadros/s */
-    recLastDraw = ts || 0;
+     é esse canvas que é gravado, então o arquivo sai vertical sempre,
+     mesmo se a câmera entregar imagem horizontal */
+  function drawVerticalFrame(){
     var vw = cameraEl.videoWidth, vh = cameraEl.videoHeight;
-    if(!vw || !vh || !recCtx) return;
+    if(!vw || !vh || !recCtx || !recCanvas) return;
+    recLastDraw = Date.now();
     var sw, sh;
     if(vw / vh > 9 / 16){ sh = vh; sw = vh * 9 / 16; }
     else { sw = vw; sh = vw * 16 / 9; }
     recCtx.drawImage(cameraEl, (vw - sw) / 2, (vh - sh) / 2, sw, sh,
       0, 0, recCanvas.width, recCanvas.height);
+    if(recCanvasTrack && recCanvasTrack.requestFrame)
+      recCanvasTrack.requestFrame();
+  }
+
+  function drawLoop(){
+    recDrawId = requestAnimationFrame(drawLoop);
+    if(Date.now() - recLastDraw >= 33) drawVerticalFrame(); /* ~30 quadros/s */
   }
 
   function stopVerticalCanvas(){
     if(recDrawId) cancelAnimationFrame(recDrawId);
     recDrawId = null;
+    if(recDrawTimer) clearInterval(recDrawTimer);
+    recDrawTimer = null;
     if(recCanvasTrack) recCanvasTrack.stop();
     recCanvasTrack = null;
+    if(recCanvas && recCanvas.parentNode)
+      recCanvas.parentNode.removeChild(recCanvas);
     recCanvas = null;
     recCtx = null;
+    recPrepared = null;
   }
 
-  /* devolve o stream a gravar: canvas vertical + microfone.
-     Se o navegador não suportar canvas.captureStream, grava a câmera
-     direto (que já foi pedida em vertical nas constraints). */
-  function recordingStream(){
+  /* monta o stream a gravar: canvas vertical 9:16 + microfone.
+     Devolve null se o navegador não capturar canvas; nesse caso quem
+     chama força a câmera para retrato e grava direto dela. */
+  function prepareVerticalCanvas(){
     recSize = "";
+    if(!stream) return null;
     var vw = cameraEl.videoWidth, vh = cameraEl.videoHeight;
     if(!vw || !vh){
       var vt = stream.getVideoTracks()[0];
       var st = vt && vt.getSettings ? vt.getSettings() : {};
       vw = st.width || 0; vh = st.height || 0;
     }
-    if(!vw || !vh || !document.createElement("canvas").captureStream)
-      return { stream: stream, bitrate: 6000000, vertical: false };
+    var canvas = document.createElement("canvas");
+    if(!vw || !vh || !canvas.captureStream) return null;
     var cropW, cropH;
     if(vw / vh > 9 / 16){ cropH = vh; cropW = vh * 9 / 16; }
     else { cropW = vw; cropH = vw * 16 / 9; }
     var scale = Math.min(1, 1080 / cropW, 1920 / cropH);
     var cw = Math.max(2, Math.round(cropW * scale / 2) * 2);
     var ch = Math.max(2, Math.round(cropH * scale / 2) * 2);
-    recCanvas = document.createElement("canvas");
+    recCanvas = canvas;
+    recCanvas.id = "recCanvas";
     recCanvas.width = cw;
     recCanvas.height = ch;
-    recCtx = recCanvas.getContext("2d");
-    drawVerticalFrame(0);
-    var canvasStream = recCanvas.captureStream(30);
+    recCanvas.setAttribute("aria-hidden", "true");
+    /* o canvas entra no documento (invisível): há navegador que só
+       captura quadros de canvas presente na página */
+    stage.appendChild(recCanvas);
+    recCtx = recCanvas.getContext("2d", { alpha: false });
+    if(!recCtx){ stopVerticalCanvas(); return null; }
+    recLastDraw = 0;
+    drawVerticalFrame();
+    var canvasStream;
+    try{ canvasStream = recCanvas.captureStream(30); }
+    catch(e){
+      try{ canvasStream = recCanvas.captureStream(); }
+      catch(e2){ stopVerticalCanvas(); return null; }
+    }
     recCanvasTrack = canvasStream.getVideoTracks()[0];
+    if(!recCanvasTrack){ stopVerticalCanvas(); return null; }
+    drawLoop();
+    /* vigia: se o requestAnimationFrame for estrangulado, desenha mesmo assim */
+    recDrawTimer = setInterval(function(){
+      if(Date.now() - recLastDraw > 120) drawVerticalFrame();
+    }, 100);
     recSize = cw + "×" + ch;
     var tracks = [recCanvasTrack].concat(stream.getAudioTracks());
     return {
@@ -874,9 +961,23 @@
     };
   }
 
+  /* gravação direta da câmera (só quando não há captura de canvas);
+     a câmera já foi pedida e forçada para retrato antes disso */
+  function directStreamSource(){
+    var vt = stream.getVideoTracks()[0];
+    var st = vt && vt.getSettings ? vt.getSettings() : {};
+    recSize = st.width && st.height ? st.width + "×" + st.height : "";
+    return {
+      stream: stream,
+      bitrate: 6000000,
+      vertical: !!(st.width && st.height && st.height > st.width)
+    };
+  }
+
   function beginRecorder(){
+    if(!stream){ btnRecord.textContent = "Gravar"; return; }
     var mime = pickMime();
-    var source = recordingStream();
+    var source = recPrepared || prepareVerticalCanvas() || directStreamSource();
     recChunks = [];
     try{
       recorder = new MediaRecorder(source.stream, mime ? {
@@ -913,10 +1014,12 @@
     updateRecClock();
     recTimer = setInterval(updateRecClock, 500);
     showStatus(source.vertical
-      ? "Gravando em vertical " + recSize + ", sem limite de tempo. " +
+      ? "Gravando em vertical " + recSize + " (9:16), sem limite de tempo. " +
         "Toque na tela para trazer os controles de volta e parar quando quiser."
-      : "Gravando, sem limite de tempo. Toque na tela para trazer os " +
-        "controles de volta e parar quando quiser.");
+      : "Gravando em " + (recSize || "formato da câmera") + ", sem limite de " +
+        "tempo. Este navegador não permitiu o recorte vertical; toque na tela " +
+        "para trazer os controles de volta e parar quando quiser.",
+      !source.vertical);
   }
 
   function updateRecClock(){
@@ -959,10 +1062,33 @@
     btnDownload.setAttribute("download", name);
     btnDownload.hidden = false;
     btnWatch.hidden = false;
-    showStatus("Gravação pronta" + (recSize ? " em vertical " + recSize : "") +
-      " (" + fmtTime((Date.now()-recStartedAt)/1000) +
-      "). Toque em Baixar vídeo para salvar o arquivo neste aparelho.", true);
+    var dur = fmtTime((Date.now()-recStartedAt)/1000);
+    showStatus("Gravação pronta (" + dur + "). Conferindo o formato do arquivo...", true);
     showControls();
+    /* lê as dimensões reais do arquivo gravado e mostra na tela, para
+       confirmar o vertical antes de baixar */
+    var probe = document.createElement("video");
+    probe.muted = true;
+    probe.playsInline = true;
+    probe.preload = "metadata";
+    var reported = false;
+    var report = function(){
+      if(reported) return;
+      reported = true;
+      var w = probe.videoWidth, h = probe.videoHeight;
+      if(w && h)
+        showStatus("Gravação pronta em " + (h > w ? "vertical " : "horizontal ") +
+          w + "×" + h + " (" + dur + "). Toque em Baixar vídeo para salvar " +
+          "o arquivo neste aparelho.", true);
+      else
+        showStatus("Gravação pronta" + (recSize ? " em " + recSize : "") +
+          " (" + dur + "). Toque em Baixar vídeo para salvar o arquivo " +
+          "neste aparelho.", true);
+    };
+    probe.onloadedmetadata = report;
+    probe.onerror = report;
+    setTimeout(report, 4000);
+    probe.src = lastVideoUrl;
   }
 
   btnCamera.addEventListener("click", toggleCamera);
