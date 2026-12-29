@@ -39,7 +39,7 @@
     text-shadow:0 1px 8px rgba(0,0,0,.8);
   }
   .topbar .doc{min-width:0; flex:1 1 220px}
-  .topbar .doc strong{display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .topbar .doc strong{display:block; font-size:15px; line-height:1.3}
   .topbar .doc span{display:block; font-size:12.5px; color:var(--muted); margin-top:2px}
   .topbar .actions{display:flex; gap:8px; flex-wrap:wrap}
 
@@ -83,12 +83,81 @@
      navegadores só capturam quadros de canvas presente na página */
   #recCanvas{position:absolute; left:0; top:0; width:72px; height:128px;
     opacity:.01; pointer-events:none; z-index:0}
-  .frame-guide{position:absolute; z-index:4; pointer-events:none; display:none;
-    border:2px solid rgba(232,179,60,.75); border-radius:6px}
-  body.cam-on .frame-guide{display:block}
+  .frame-guide{position:absolute; z-index:4; pointer-events:none; display:block;
+    border:2px dashed rgba(232,179,60,.45); border-radius:6px}
+  body.cam-on .frame-guide{border:2px solid rgba(232,179,60,.85)}
+  .verbadge{align-self:center; padding:4px 10px; border:1px solid var(--accent);
+    border-radius:999px; color:var(--accent); font-size:12.5px; font-weight:800;
+    letter-spacing:.05em; white-space:nowrap}
+  /* guias dentro da moldura 9:16: terços, oval da cabeça, linha dos olhos
+     e faixa livre da legenda embaixo */
+  .guide-part{position:absolute; pointer-events:none; opacity:.55}
+  body.cam-on .guide-part{opacity:.9}
+  body.no-guides .guide-part{display:none}
+  .thirds{inset:0;
+    background:
+      linear-gradient(to right, transparent calc(33.33% - 1px), rgba(245,247,250,.28) 33.33%, transparent calc(33.33% + 1px)),
+      linear-gradient(to right, transparent calc(66.66% - 1px), rgba(245,247,250,.28) 66.66%, transparent calc(66.66% + 1px)),
+      linear-gradient(to bottom, transparent calc(33.33% - 1px), rgba(245,247,250,.28) 33.33%, transparent calc(33.33% + 1px)),
+      linear-gradient(to bottom, transparent calc(66.66% - 1px), rgba(245,247,250,.28) 66.66%, transparent calc(66.66% + 1px))}
+  .head-guide{left:23%; top:10%; width:54%; height:35%;
+    border:2px dashed rgba(245,247,250,.75); border-radius:50%}
+  .head-guide i{position:absolute; left:50%; top:8px; transform:translateX(-50%);
+    font-style:normal; font-size:11.5px; font-weight:700; color:#fff; white-space:nowrap;
+    background:rgba(0,0,0,.55); padding:2px 8px; border-radius:999px}
+  .eye-line{left:6%; right:6%; top:30%; border-top:2px dashed rgba(232,179,60,.8)}
+  .safe-caption{left:0; right:0; bottom:0; height:18%;
+    border-top:2px solid rgba(232,179,60,.85);
+    background:repeating-linear-gradient(45deg, rgba(232,179,60,.16) 0 10px, rgba(0,0,0,.18) 10px 20px)}
+  .safe-caption i{position:absolute; left:8px; top:6px; font-style:normal;
+    font-size:11.5px; font-weight:800; letter-spacing:.04em; color:var(--accent);
+    background:rgba(0,0,0,.6); padding:3px 9px; border-radius:999px}
+  .distance-pill{position:absolute; left:8px; bottom:calc(18% + 8px); max-width:calc(100% - 16px);
+    padding:6px 11px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff;
+    font-size:12.5px; font-weight:700; line-height:1.35}
+  .distance-pill.ok{background:rgba(20,83,45,.85)}
+  .distance-pill.near,.distance-pill.far{background:rgba(146,64,14,.88)}
+  /* ver enquadramento: some com o texto para conferir distância e luz */
+  .scroller,.fade,.guide{transition:opacity .25s}
+  body.frame-check .scroller, body.frame-check .fade, body.frame-check .guide{opacity:0}
+  body.frame-check .scrim{opacity:0}
+  body.frame-check .guide-part{opacity:1}
+  /* modo 2ª tela (câmera traseira): blocos numerados, um por vez */
+  .block-overlay{position:absolute; inset:0; z-index:15; display:flex; flex-direction:column;
+    background:#07090c; padding:112px 22px 28px; overflow:auto}
+  body.block-mode .transport{display:none}
+  .block-inner{width:100%; max-width:980px; margin:0 auto; display:flex;
+    flex-direction:column; gap:18px; flex:1}
+  .checklist{border:1px solid var(--line); border-radius:16px; padding:18px 20px;
+    background:rgba(24,31,41,.55)}
+  .checklist h2{margin:0 0 10px; font-size:19px}
+  .checklist ol{margin:0; padding-left:24px; font-size:17px; line-height:1.65; color:var(--muted)}
+  .checklist ol b{color:var(--text)}
+  .checklist .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px}
+  .block-count{font-size:14px; font-weight:800; letter-spacing:.06em; color:var(--accent)}
+  .block-current{font-size:clamp(30px,5.4vw,58px); line-height:1.32; font-weight:650}
+  .block-next{font-size:clamp(17px,2.4vw,24px); line-height:1.45; color:var(--muted);
+    border-top:1px solid var(--line); padding-top:14px}
+  .block-next b{color:var(--accent); font-size:13px; letter-spacing:.06em; display:block; margin-bottom:6px}
+  .block-progress{height:6px; border-radius:999px; background:rgba(154,167,181,.25); overflow:hidden}
+  .block-progress i{display:block; height:100%; width:0; background:var(--accent)}
+  .block-controls{display:flex; gap:10px; flex-wrap:wrap; margin-top:auto}
+  .block-controls button{flex:1 1 140px; min-height:56px; font-size:16.5px}
+  .test-box{border:1px solid var(--accent); border-radius:16px; padding:18px 20px;
+    font-size:18px; line-height:1.55; background:rgba(232,179,60,.08)}
+  .test-box .big{font-size:64px; font-weight:800; color:var(--accent); line-height:1.1}
+  .panel input[type="text"]{width:100%; border-radius:12px; padding:12px 14px; margin:0 0 10px;
+    background:rgba(11,15,20,.78); color:var(--text); border:1px solid var(--line);
+    font:600 16px ui-sans-system, system-ui, sans-serif}
+  .panel .field-label{display:block; font-size:13px; font-weight:700; color:var(--muted); margin:0 0 6px}
+  @media (max-width:640px){
+    .block-overlay{padding:186px 16px calc(20px + var(--bottom))}
+    .checklist ol{font-size:15.5px}
+    .distance-pill{font-size:12px}
+  }
   body.cam-on .topbar, body.cam-on .transport, body.cam-on button,
   body.cam-on .cam-status{backdrop-filter:none; -webkit-backdrop-filter:none}
-  .frame-guide span{position:absolute; top:8px; right:8px; padding:3px 9px;
+  .frame-guide>.frame-label{position:absolute; top:8px; right:8px; padding:3px 9px;
     border-radius:999px; background:rgba(0,0,0,.55); color:var(--accent);
     font-size:12px; font-weight:700; letter-spacing:.04em}
   .scrim{position:absolute; inset:0; z-index:1; pointer-events:none;
@@ -171,15 +240,17 @@
   @media (max-width:640px){
     .script{font-size:34px}
     .topbar{padding:8px 10px; gap:8px}
+    .topbar .doc{flex:1 1 100%}
     .topbar .doc span{display:none}
-    .topbar .doc strong{white-space:normal; font-size:14px}
+    .topbar .doc strong{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:13.5px}
     .topbar .actions{gap:6px}
-    button{padding:8px 12px; font-size:14.5px}
+    button{padding:6px 10px; font-size:13.5px; min-height:38px}
+    .verbadge{padding:3px 8px; font-size:11.5px}
     .transport{gap:8px 10px; padding:10px 12px calc(10px + var(--bottom))}
     .play{min-width:104px; height:50px}
     .ctl{gap:8px}
     input[type="range"]{height:36px}
-    .stats{order:5; width:100%; font-size:12.5px}
+    .stats{order:5; width:100%; font-size:12px; line-height:1.4}
     .rec-indicator{top:158px}
     .cam-status{bottom:calc(196px + var(--bottom))}
   }
@@ -193,15 +264,16 @@
 
 <header class="topbar">
   <div class="doc">
-    <strong>Vídeo 2 — O mundo está trocando o dinheiro físico pelo dinheiro programável</strong>
-    <span>Ligue a câmera e toque em Gravar: vídeo vertical 9:16, sem limite de tempo. A moldura dourada é exatamente o que será gravado.</span>
+    <strong id="docTitle">Vídeo 2 — O mundo está trocando o dinheiro físico pelo dinheiro programável</strong>
+    <span>Ligue a câmera e toque em Gravar: vídeo vertical 9:16, sem limite de tempo. A moldura dourada é o que será gravado; a faixa de baixo fica livre para a legenda.</span>
   </div>
   <div class="actions">
+    <span class="verbadge" aria-label="versão 10">v10</span>
     <button id="btnCamera" aria-pressed="false">Ligar câmera</button>
     <button id="btnFlip" disabled title="Alternar entre câmera frontal e traseira">Trocar câmera</button>
+    <button id="btnBlocks" aria-pressed="false" title="Segunda tela em blocos numerados, para gravar com a câmera traseira do celular">2ª tela (traseira)</button>
+    <button id="btnFrameCheck" aria-pressed="false" title="Esconde o texto para conferir distância, luz e enquadramento">Ver enquadramento</button>
     <button id="btnEdit" aria-expanded="false">Editar roteiro</button>
-    <button id="btnMirror" aria-pressed="false" title="Para vidro de teleprompter">Espelhar</button>
-    <button id="btnFull">Tela cheia</button>
   </div>
 </header>
 
@@ -209,7 +281,14 @@
   <div class="stage" id="stage" aria-label="Área de leitura do teleprompter. Arraste para avançar ou voltar o texto.">
     <video id="camera" autoplay muted playsinline aria-label="Imagem da câmera"></video>
     <div class="scrim" id="scrim"></div>
-    <div class="frame-guide" id="frameGuide" aria-hidden="true"><span>VERTICAL 9:16 · v9</span></div>
+    <div class="frame-guide" id="frameGuide">
+      <div class="guide-part thirds" aria-hidden="true"></div>
+      <div class="guide-part head-guide" aria-hidden="true"><i>cabeça aqui</i></div>
+      <div class="guide-part eye-line" aria-hidden="true"></div>
+      <div class="guide-part safe-caption" aria-hidden="true"><i>FAIXA DA LEGENDA — DEIXE LIVRE</i></div>
+      <div class="guide-part distance-pill" id="distancePill" role="status">Distância: encaixe a cabeça no oval</div>
+      <span class="frame-label" id="frameLabel">VERTICAL 9:16 · 720×1280 · v10</span>
+    </div>
     <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
     <div class="fade top"></div>
     <div class="fade bottom"></div>
@@ -220,6 +299,39 @@
     <div class="endmsg" id="endmsg">Fim do roteiro</div>
     <div class="progress"><i id="progressBar"></i></div>
   </div>
+  <section class="block-overlay" id="blockOverlay" hidden aria-label="Segunda tela em blocos numerados">
+    <div class="block-inner">
+      <div class="checklist" id="checklist">
+        <h2>Gravar com a câmera traseira: segunda tela</h2>
+        <p class="hint" style="margin:0 0 10px">Deixe esta tela (notebook ou tablet) colada na lente traseira do celular e leia bloco a bloco. Antes de gravar, confira:</p>
+        <ol>
+          <li><b>1,3 metro</b> de distância entre você e o celular.</li>
+          <li><b>Lente na altura dos olhos</b>, celular na vertical.</li>
+          <li><b>Luz na frente</b> do rosto, nunca atrás de você.</li>
+          <li><b>Fita no chão</b> marcando onde você fica.</li>
+          <li><b>Teste de 10 segundos</b> e confira enquadramento, luz e áudio antes do vídeo inteiro.</li>
+        </ol>
+        <div class="row">
+          <button id="btnTest10" class="primary">Teste de 10 segundos</button>
+          <button id="btnStartBlocks">Começar a leitura em blocos</button>
+        </div>
+      </div>
+      <div class="test-box" id="testBox" hidden>
+        <div class="big" id="testCount">10</div>
+        <div id="testText">Aperte gravar na câmera traseira do celular e fale normalmente.</div>
+      </div>
+      <div class="block-count" id="blockCount">Bloco 1 de 1</div>
+      <div class="block-current" id="blockCurrent"></div>
+      <div class="block-next" id="blockNext"></div>
+      <div class="block-progress" aria-hidden="true"><i id="blockProgress"></i></div>
+      <div class="block-controls">
+        <button id="btnBlockPrev">Bloco anterior</button>
+        <button id="btnBlockPlay" class="primary">Iniciar blocos</button>
+        <button id="btnBlockNext">Próximo bloco</button>
+        <button id="btnBlockChecklist">Checklist</button>
+      </div>
+    </div>
+  </section>
   <div class="playback" id="playback">
     <video id="playbackVideo" controls playsinline aria-label="Vídeo gravado"></video>
     <button class="close" id="btnClosePlayback">Voltar ao teleprompter</button>
@@ -228,14 +340,34 @@
 
 <section class="panel" id="panel" aria-label="Roteiro e ajustes">
   <h2>Roteiro</h2>
+  <label class="field-label" for="titleInput">Título do vídeo</label>
+  <input type="text" id="titleInput" value="Vídeo 2 — O mundo está trocando o dinheiro físico pelo dinheiro programável">
   <textarea id="editor" aria-label="Texto do roteiro"></textarea>
+  <p class="hint" style="margin:8px 0 0">Separe os blocos com uma linha em branco: cada bloco vira um parágrafo na rolagem e um bloco numerado no modo 2ª tela. Escreva do jeito que você fala.</p>
   <div class="row">
     <button id="btnApply" class="primary">Usar este texto</button>
     <button id="btnRestore">Restaurar roteiro do vídeo 2</button>
     <span class="hint" id="wordCount"></span>
   </div>
 
+  <h2 style="margin-top:18px">Qualidade da gravação</h2>
+  <div class="row" style="margin-top:0" role="group" aria-label="Qualidade da gravação">
+    <button id="btnQualityLight" aria-pressed="true">Leve 720×1280 (recomendada)</button>
+    <button id="btnQualityHigh" aria-pressed="false">Alta 1080×1920</button>
+  </div>
+  <p class="hint" style="margin:8px 0 0">
+    <strong>Leve 720×1280</strong> é a qualidade que não para sozinha no Safari e já é o
+    formato que o Reels entrega. <strong>Alta 1080×1920</strong> grava mais nítido, mas o
+    arquivo fica maior e o Safari pode encerrar a gravação sozinho em vídeos longos; se
+    isso acontecer, o parcial é salvo. Ao parar, a resolução real do arquivo aparece na tela.
+  </p>
+
   <div class="grid">
+    <div class="ctl">
+      <label for="font">Fonte</label>
+      <input type="range" id="font" min="26" max="76" step="1" value="44">
+      <output id="fontOut">44 px</output>
+    </div>
     <div class="ctl">
       <label for="width">Largura do texto</label>
       <input type="range" id="width" min="480" max="1100" step="20" value="820">
@@ -254,6 +386,9 @@
     <div class="row" style="margin-top:0">
       <button id="btnCountdown" aria-pressed="true">Contagem 3-2-1</button>
       <button id="btnGuide" aria-pressed="true">Linha de leitura</button>
+      <button id="btnFrameGuides" aria-pressed="true">Guias de enquadramento</button>
+      <button id="btnMirror" aria-pressed="false" title="Para vidro de teleprompter">Espelhar</button>
+      <button id="btnFull">Tela cheia</button>
     </div>
   </div>
 
@@ -262,7 +397,8 @@
     grava imagem e voz em <strong>vertical 9:16</strong>, dentro da moldura dourada, enquanto o
     texto rola. A gravação <strong>não tem limite de tempo</strong> e não para sozinha quando o
     roteiro acaba: ela só termina quando você tocar em <strong>Parar</strong>. Depois, toque em
-    <strong>Baixar vídeo</strong> para salvar o arquivo neste aparelho. O texto do
+    <strong>Baixar vídeo</strong> para salvar o arquivo neste aparelho, com a resolução
+    real mostrada na tela. O texto do
     teleprompter não entra no vídeo gravado: ele só aparece para você.
   </p>
   <p class="hint" style="margin:10px 0 0">
@@ -285,11 +421,6 @@
     <input type="range" id="speed" min="12" max="110" step="1" value="40">
     <output id="speedOut"></output>
   </div>
-  <div class="ctl">
-    <label for="font">Fonte</label>
-    <input type="range" id="font" min="26" max="76" step="1" value="44">
-    <output id="fontOut">44 px</output>
-  </div>
   <div class="stats" id="stats"></div>
 </footer>
 
@@ -305,7 +436,7 @@
     "Na Europa, o euro digital avança com piloto previsto para dois mil e vinte e sete. Na Rússia, o rublo digital já começou a ser implantado pelos maiores bancos e varejistas.",
     "E não é caso isolado. Segundo o Banco de Compensações Internacionais, oitenta e dois de cento e quatro bancos centrais do mundo já trabalham com moeda digital ou dinheiro tokenizado.",
     "Ou seja: o mundo inteiro está trocando o dinheiro físico pelo dinheiro programável. E o Brasil está no mesmo caminho, com Pix, split payment, Drex e um projeto para limitar o dinheiro em espécie.",
-    "Agora, atenção: defender privacidade não é defender sonegação. O Estado tem o dever de investigar e punir quem comete crime. Mas tratar todo cidadão honesto como potencial suspeito é foda.",
+    "Agora, atenção: privacidade não garante invisibilidade, e privacidade é diferente de sonegação. O Estado tem o dever de investigar e punir quem comete crime. Mas tratar todo cidadão honesto como potencial suspeito é foda.",
     "Porque o dinheiro vivo tem uma virtude simples: ele não pede permissão. Não depende de sinal, de aplicativo nem de autorização para funcionar.",
     "A pergunta não é se o dinheiro vai ficar digital. Ele já está ficando, no mundo inteiro.",
     "A pergunta é: quando ele for totalmente programável, quem vai escrever as regras do seu dinheiro? Você, ou o Estado?"
@@ -354,7 +485,31 @@
       camStatusEl = document.getElementById("camStatus"),
       playbackEl = document.getElementById("playback"),
       playbackVideo = document.getElementById("playbackVideo"),
-      btnClosePlayback = document.getElementById("btnClosePlayback");
+      btnClosePlayback = document.getElementById("btnClosePlayback"),
+      docTitle = document.getElementById("docTitle"),
+      titleInput = document.getElementById("titleInput"),
+      frameLabel = document.getElementById("frameLabel"),
+      distancePill = document.getElementById("distancePill"),
+      btnBlocks = document.getElementById("btnBlocks"),
+      btnFrameCheck = document.getElementById("btnFrameCheck"),
+      btnFrameGuides = document.getElementById("btnFrameGuides"),
+      btnQualityLight = document.getElementById("btnQualityLight"),
+      btnQualityHigh = document.getElementById("btnQualityHigh"),
+      blockOverlay = document.getElementById("blockOverlay"),
+      checklistEl = document.getElementById("checklist"),
+      testBox = document.getElementById("testBox"),
+      testCount = document.getElementById("testCount"),
+      testText = document.getElementById("testText"),
+      blockCountEl = document.getElementById("blockCount"),
+      blockCurrentEl = document.getElementById("blockCurrent"),
+      blockNextEl = document.getElementById("blockNext"),
+      blockProgressEl = document.getElementById("blockProgress"),
+      btnTest10 = document.getElementById("btnTest10"),
+      btnStartBlocks = document.getElementById("btnStartBlocks"),
+      btnBlockPrev = document.getElementById("btnBlockPrev"),
+      btnBlockPlay = document.getElementById("btnBlockPlay"),
+      btnBlockNext = document.getElementById("btnBlockNext"),
+      btnBlockChecklist = document.getElementById("btnBlockChecklist");
 
   var GUIDE = 0.38;           // linha de leitura a 38% da altura
   var offset = 0;             // px já rolados
@@ -382,6 +537,12 @@
   var stopRequested = false, recInterrupted = false, lastStatsKey = "";
   var recPrepared = null;     // canvas vertical preparado antes da contagem
   var wakeLock = null;
+  var DEFAULT_TITLE = "Vídeo 2 — O mundo está trocando o dinheiro físico pelo dinheiro programável";
+  var quality = "light";      // "light" 720×1280 ou "high" 1080×1920
+  var currentText = "";
+  var blocks = [], blockIndex = 0, blockPlaying = false;
+  var blockDuration = 0, blockRemaining = 0, blockTimer = null, testTimer = null;
+  var faceDetector = null, faceTimer = null, faceBusy = false;
 
   function speed(){ return Number(speedEl.value); }
 
@@ -392,6 +553,10 @@
   }
 
   function renderScript(text){
+    currentText = text;
+    blocks = text.split(/\n\s*\n/).map(function(b){
+      return b.trim().replace(/\s*\n\s*/g, " ");
+    }).filter(Boolean);
     scriptEl.innerHTML = "";
     text.split(/\n\s*\n/).forEach(function(par){
       par = par.trim();
@@ -402,10 +567,13 @@
     });
     var words = (text.match(/\S+/g) || []).length;
     scriptSeconds = words/2.35;
-    wordCountEl.textContent = words + " palavras · cerca de " +
-      fmtTime(scriptSeconds) + " falando em ritmo natural";
+    wordCountEl.textContent = blocks.length + " blocos · " + words +
+      " palavras · tempo estimado de leitura de cerca de " +
+      fmtTime(scriptSeconds) + " em ritmo natural (estimativa, não limite)";
     measure();
     calibrateSpeed();
+    blockIndex = 0;
+    renderBlocks();
   }
 
   /* A velocidade padrão é calibrada para a rolagem durar o tempo
@@ -424,8 +592,14 @@
      área que será recortada para o arquivo gravado */
   function layoutFrame(){
     var w = stage.clientWidth, h = stage.clientHeight;
-    var fw = Math.min(w, h * 9 / 16), fh = fw * 16 / 9;
-    var left = (w - fw) / 2, top = (h - fh) / 2;
+    var topbar = document.querySelector(".topbar");
+    var transport = document.querySelector(".transport");
+    var topInset = topbar ? topbar.offsetHeight : 0;
+    var bottomInset = (transport && !document.body.classList.contains("block-mode"))
+      ? transport.offsetHeight : 0;
+    var availH = Math.max(240, h - topInset - bottomInset);
+    var fw = Math.min(w, availH * 9 / 16), fh = fw * 16 / 9;
+    var left = (w - fw) / 2, top = topInset + (availH - fh) / 2;
     [cameraEl, scrimEl, frameGuideEl].forEach(function(el){
       el.style.left = left + "px";
       el.style.top = top + "px";
@@ -455,12 +629,15 @@
     progressBar.style.width = (total ? (offset/total*100) : 0) + "%";
     var remain = total ? (total-offset)/speed() : 0;
     var pct = total ? Math.round(offset/total*100) : 0;
-    var key = pct + "|" + Math.round(remain) + "|" + playing + "|" + recording +
-      "|" + (offset>=total);
+    var totalEst = total ? total/speed() : 0;
+    var key = pct + "|" + Math.round(remain) + "|" + Math.round(totalEst) + "|" +
+      playing + "|" + recording + "|" + (offset>=total);
     if(key !== lastStatsKey){
       lastStatsKey = key;
-      statsEl.innerHTML = "<b>" + pct + "%</b> do roteiro lido · faltam cerca de <b>" +
-        fmtTime(remain) + "</b> de leitura nesta velocidade";
+      statsEl.innerHTML = "<b>" + pct + "%</b> lido · faltam ~<b>" + fmtTime(remain) +
+        "</b> de ~" + fmtTime(totalEst) + " estimados nesta velocidade " +
+        "(estimativa de leitura, não limite de gravação)";
+      layoutFrame(); /* a barra inferior pode mudar de altura com o contador */
       endmsgEl.textContent = recording
         ? "Fim do roteiro — a gravação continua até você tocar em Parar"
         : "Fim do roteiro — toque em Reiniciar para ler de novo";
@@ -493,6 +670,7 @@
     if(playing || counting) return;
     if(offset >= total) offset = 0;
     var start = function(){
+      setFrameCheck(false);
       counting = false;
       countdownEl.classList.remove("show");
       playing = true;
@@ -627,6 +805,7 @@
   });
   btnApply.addEventListener("click", function(){
     pause(); offset = 0;
+    docTitle.textContent = titleInput.value.trim() || DEFAULT_TITLE;
     renderScript(editor.value);
     panel.classList.remove("open");
     btnEdit.setAttribute("aria-expanded", "false");
@@ -634,6 +813,8 @@
   });
   btnRestore.addEventListener("click", function(){
     editor.value = ROTEIRO;
+    titleInput.value = DEFAULT_TITLE;
+    docTitle.textContent = DEFAULT_TITLE;
     pause(); offset = 0;
     renderScript(ROTEIRO);
   });
@@ -672,11 +853,15 @@
     }, 8000);
   }
 
+  function qualityDims(){
+    return quality === "high" ? { w: 1080, h: 1920 } : { w: 720, h: 1280 };
+  }
+
   function videoConstraints(){
     /* sem formato retrato no aparelho, pede HD horizontal: o recorte
-       central 9:16 no canvas continua garantindo o arquivo vertical,
-       com carga bem menor que Full HD retrato (que fazia o Safari
-       encerrar a gravação sozinho em poucos minutos) */
+       central 9:16 no canvas continua garantindo o arquivo vertical.
+       Na qualidade leve a carga é bem menor que Full HD retrato (que
+       fazia o Safari encerrar a gravação sozinho em poucos minutos) */
     return {
       facingMode: { ideal: facing },
       width:  { ideal: 1920 },
@@ -686,9 +871,10 @@
   }
 
   function videoAttempts(){
+    var q = qualityDims();
     return [
-      { facingMode: { ideal: facing }, width: { exact: 720 },
-        height: { exact: 1280 }, frameRate: { ideal: 30, max: 30 } },
+      { facingMode: { ideal: facing }, width: { exact: q.w },
+        height: { exact: q.h }, frameRate: { ideal: 30, max: 30 } },
       videoConstraints()
     ];
   }
@@ -741,12 +927,19 @@
     if(vt) vt.addEventListener("ended", function(){
       if(stream === s) stopCamera();
     });
+    startFaceWatch();
     var vs = vt && vt.getSettings ? vt.getSettings() : {};
     var camSize = vs.width && vs.height ? " (" + vs.width + "×" + vs.height + ")" : "";
     if(withAudio)
       showStatus("Câmera e microfone ligados" + camSize + ". A gravação sai " +
-        "vertical 9:16: o que está dentro da moldura dourada é o vídeo que " +
-        "será gravado. Ajuste o enquadramento e toque em Gravar.");
+        "vertical 9:16 na qualidade " + (quality === "high" ? "alta 1080×1920" : "leve 720×1280") +
+        ": o que está dentro da moldura dourada é o vídeo que será gravado. " +
+        "Encaixe a cabeça no oval, deixe a faixa de baixo livre para a legenda " +
+        "e toque em Gravar." +
+        (facing === "environment"
+          ? " Câmera traseira neste aparelho: para ler sem olhar para baixo, " +
+            "abra o modo 2ª tela num notebook ou tablet ao lado da lente."
+          : ""));
     else
       showStatus("Câmera ligada sem microfone: o vídeo sai sem voz. " +
         "Permita o microfone nas configurações do navegador para gravar com áudio.", true);
@@ -769,6 +962,7 @@
   }
 
   function stopCamera(){
+    stopFaceWatch();
     pendingRecord = false;
     if(recording) stopRecording();
     else stopVerticalCanvas();
@@ -849,12 +1043,13 @@
   function forcePortraitTrack(){
     var vt = stream && stream.getVideoTracks()[0];
     if(!vt || !vt.applyConstraints) return Promise.resolve();
+    var q = qualityDims();
     return vt.applyConstraints({
-      width: { exact: 720 }, height: { exact: 1280 },
+      width: { exact: q.w }, height: { exact: q.h },
       aspectRatio: { exact: 9 / 16 }, resizeMode: "crop-and-scale"
     }).catch(function(){
       return vt.applyConstraints({
-        width: { ideal: 720 }, height: { ideal: 1280 },
+        width: { ideal: q.w }, height: { ideal: q.h },
         aspectRatio: { ideal: 9 / 16 }
       }).catch(function(){});
     });
@@ -942,10 +1137,11 @@
     var cropW, cropH;
     if(vw / vh > 9 / 16){ cropH = vh; cropW = vh * 9 / 16; }
     else { cropW = vw; cropH = vw * 16 / 9; }
-    /* teto de 720×1280: Full HD no canvas + bitrate alto fazia o Safari
-       parar a gravação sozinho (memória/encoder). 720p vertical é o
-       formato que o Reels entrega e grava sem limite com folga. */
-    var cw = Math.max(2, Math.min(720, Math.round(cropW * 1.5 / 2) * 2));
+    /* teto conforme a qualidade escolhida: leve 720×1280 (Full HD no
+       canvas + bitrate alto fazia o Safari parar a gravação sozinho,
+       memória/encoder) ou alta 1080×1920, com o risco avisado na tela */
+    var capW = qualityDims().w;
+    var cw = Math.max(2, Math.min(capW, Math.round(cropW * 1.5 / 2) * 2));
     var ch = Math.round(cw * 16 / 9 / 2) * 2;
     recCanvas = canvas;
     recCanvas.id = "recCanvas";
@@ -982,7 +1178,9 @@
     var tracks = [recCanvasTrack].concat(stream.getAudioTracks());
     return {
       stream: new MediaStream(tracks),
-      bitrate: Math.max(1400000, Math.min(2600000, Math.round(cw * ch * 2.8))),
+      bitrate: quality === "high"
+        ? Math.max(2600000, Math.min(7000000, Math.round(cw * ch * 3.4)))
+        : Math.max(1400000, Math.min(2600000, Math.round(cw * ch * 2.8))),
       vertical: true
     };
   }
@@ -995,7 +1193,7 @@
     recSize = st.width && st.height ? st.width + "×" + st.height : "";
     return {
       stream: stream,
-      bitrate: 6000000,
+      bitrate: quality === "high" ? 10000000 : 6000000,
       vertical: !!(st.width && st.height && st.height > st.width)
     };
   }
@@ -1103,7 +1301,7 @@
     if(lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
     lastVideoUrl = URL.createObjectURL(blob);
     var d = new Date(), pad = function(n){ return (n<10?"0":"") + n; };
-    var name = "video-2-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" +
+    var name = slugTitle() + "-" + d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" +
       pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + "." + lastVideoExt;
     btnDownload.href = lastVideoUrl;
     btnDownload.setAttribute("download", name);
@@ -1138,6 +1336,228 @@
     probe.src = lastVideoUrl;
   }
 
+
+  /* ---------- enquadramento, qualidade e 2ª tela ---------- */
+  function setFrameCheck(on){
+    document.body.classList.toggle("frame-check", on);
+    btnFrameCheck.setAttribute("aria-pressed", on);
+    btnFrameCheck.textContent = on ? "Voltar ao texto" : "Ver enquadramento";
+  }
+  btnFrameCheck.addEventListener("click", function(){
+    setFrameCheck(!document.body.classList.contains("frame-check"));
+    if(document.body.classList.contains("frame-check") && !stream)
+      showStatus("Ligue a câmera para ver seu enquadramento: cabeça no oval, " +
+        "olhos na linha dourada e faixa de baixo livre para a legenda.");
+  });
+  btnFrameGuides.addEventListener("click", function(){
+    var on = btnFrameGuides.getAttribute("aria-pressed")!=="true";
+    btnFrameGuides.setAttribute("aria-pressed", on);
+    document.body.classList.toggle("no-guides", !on);
+  });
+
+  function updateQualityUI(){
+    btnQualityLight.setAttribute("aria-pressed", quality === "light");
+    btnQualityHigh.setAttribute("aria-pressed", quality === "high");
+    var q = qualityDims();
+    frameLabel.textContent = "VERTICAL 9:16 · " + q.w + "×" + q.h + " · v10";
+  }
+  function setQuality(q){
+    if(q === quality) return;
+    if(recording || pendingRecord){
+      showStatus("Pare a gravação para trocar a qualidade.", true);
+      return;
+    }
+    quality = q;
+    updateQualityUI();
+    if(stream){
+      /* religa a câmera já no formato da qualidade escolhida */
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      stream = null;
+      showStatus("Trocando para a qualidade " +
+        (q === "high" ? "alta 1080×1920 (arquivo maior; o Safari pode parar " +
+          "sozinho em vídeo longo, salvando o parcial)" : "leve 720×1280") + "...");
+      startStream();
+    } else {
+      showStatus("Qualidade " + (q === "high"
+        ? "alta 1080×1920 escolhida: mais nítida, arquivo maior e risco de o " +
+          "Safari parar sozinho em vídeo longo (o parcial é salvo)."
+        : "leve 720×1280 escolhida: a que não para sozinha no Safari."));
+    }
+  }
+  btnQualityLight.addEventListener("click", function(){ setQuality("light"); });
+  btnQualityHigh.addEventListener("click", function(){ setQuality("high"); });
+
+  function slugTitle(){
+    var t = (docTitle.textContent || "").normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36)
+      .replace(/-+$/, "");
+    return t || "video";
+  }
+
+  /* distância: detecção de rosto quando o navegador oferece; no Safari
+     do iPhone quem manda é o oval desenhado na moldura */
+  function setDistance(text, cls){
+    distancePill.textContent = text;
+    distancePill.className = "guide-part distance-pill" + (cls ? " " + cls : "");
+  }
+  function startFaceWatch(){
+    stopFaceWatch();
+    if(!window.FaceDetector){
+      setDistance("Distância: encaixe a cabeça no oval (1,3 m)", "");
+      return;
+    }
+    try{ faceDetector = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 }); }
+    catch(e){ faceDetector = null; }
+    if(!faceDetector){
+      setDistance("Distância: encaixe a cabeça no oval (1,3 m)", "");
+      return;
+    }
+    faceTimer = setInterval(function(){
+      if(!stream || recording || faceBusy || !cameraEl.videoWidth) return;
+      faceBusy = true;
+      faceDetector.detect(cameraEl).then(function(faces){
+        faceBusy = false;
+        if(!stream) return;
+        if(!faces.length){
+          setDistance("Distância: não vi o rosto — encaixe no oval", "");
+          return;
+        }
+        var vw = cameraEl.videoWidth, vh = cameraEl.videoHeight;
+        var cropW = Math.min(vw, vh * 9 / 16);
+        var ratio = faces[0].boundingBox.width / cropW;
+        if(ratio > 0.48) setDistance("Perto demais — afaste até a cabeça caber no oval", "near");
+        else if(ratio < 0.26) setDistance("Longe demais — aproxime até a cabeça encher o oval", "far");
+        else setDistance("Distância boa", "ok");
+      }).catch(function(){ faceBusy = false; stopFaceWatch(); });
+    }, 900);
+  }
+  function stopFaceWatch(){
+    if(faceTimer) clearInterval(faceTimer);
+    faceTimer = null;
+    faceBusy = false;
+  }
+
+  /* modo 2ª tela: blocos numerados, um por vez, avanço pelo tempo
+     estimado de fala de cada bloco */
+  function blockSeconds(text){
+    var words = (text.match(/\S+/g) || []).length;
+    return Math.max(4, Math.min(45, words / 2.35));
+  }
+  function renderBlocks(){ showBlock(Math.min(blockIndex, Math.max(0, blocks.length - 1))); }
+  function showBlock(i){
+    if(!blocks.length) return;
+    blockIndex = Math.max(0, Math.min(blocks.length - 1, i));
+    blockCountEl.textContent = "Bloco " + (blockIndex + 1) + " de " + blocks.length;
+    blockCurrentEl.textContent = blocks[blockIndex];
+    if(blockIndex + 1 < blocks.length){
+      blockNextEl.innerHTML = "";
+      var b = document.createElement("b");
+      b.textContent = "PRÓXIMO · BLOCO " + (blockIndex + 2);
+      blockNextEl.appendChild(b);
+      blockNextEl.appendChild(document.createTextNode(blocks[blockIndex + 1]));
+    } else {
+      blockNextEl.innerHTML = "";
+      var b2 = document.createElement("b");
+      b2.textContent = "ÚLTIMO BLOCO";
+      blockNextEl.appendChild(b2);
+      blockNextEl.appendChild(document.createTextNode(
+        "Depois de falar, pare a gravação no celular e confira o vídeo."));
+    }
+    blockDuration = blockRemaining = blockSeconds(blocks[blockIndex]);
+    blockProgressEl.style.width = "0%";
+    btnBlockPrev.disabled = blockIndex === 0;
+    btnBlockNext.disabled = blockIndex === blocks.length - 1;
+    btnBlockPlay.textContent = blockPlaying ? "Pausar blocos" : "Iniciar blocos";
+  }
+  function stopBlockTimer(){
+    if(blockTimer) clearInterval(blockTimer);
+    blockTimer = null;
+  }
+  function setBlockPlaying(on){
+    blockPlaying = on;
+    stopBlockTimer();
+    btnBlockPlay.textContent = on ? "Pausar blocos" : "Continuar blocos";
+    if(!on) return;
+    if(blockRemaining <= 0) blockRemaining = blockDuration;
+    blockTimer = setInterval(function(){
+      blockRemaining -= 0.1;
+      blockProgressEl.style.width =
+        Math.min(100, (1 - blockRemaining / blockDuration) * 100) + "%";
+      if(blockRemaining > 0) return;
+      if(blockIndex + 1 < blocks.length) showBlock(blockIndex + 1);
+      else {
+        setBlockPlaying(false);
+        btnBlockPlay.textContent = "Iniciar blocos";
+        blockRemaining = blockDuration;
+        blockProgressEl.style.width = "100%";
+      }
+    }, 100);
+  }
+  function setBlockMode(on){
+    document.body.classList.toggle("block-mode", on);
+    blockOverlay.hidden = !on;
+    btnBlocks.setAttribute("aria-pressed", on);
+    btnBlocks.textContent = on ? "Sair da 2ª tela" : "2ª tela (traseira)";
+    if(on){
+      pause();
+      setFrameCheck(false);
+      if(stream) stopCamera();
+      checklistEl.hidden = false;
+      testBox.hidden = true;
+      setBlockPlaying(false);
+      showBlock(blockIndex);
+      showStatus("Modo 2ª tela: deixe esta tela ao lado da lente traseira do " +
+        "celular, confira o checklist e leia bloco a bloco.");
+    } else {
+      setBlockPlaying(false);
+      stopTest();
+      measure();
+    }
+  }
+  function stopTest(){
+    if(testTimer) clearInterval(testTimer);
+    testTimer = null;
+  }
+  btnBlocks.addEventListener("click", function(){
+    setBlockMode(!document.body.classList.contains("block-mode"));
+  });
+  btnStartBlocks.addEventListener("click", function(){
+    checklistEl.hidden = true;
+    testBox.hidden = true;
+    stopTest();
+    showBlock(blockIndex);
+    setBlockPlaying(true);
+  });
+  btnTest10.addEventListener("click", function(){
+    setBlockPlaying(false);
+    checklistEl.hidden = true;
+    testBox.hidden = false;
+    var n = 10;
+    testCount.textContent = n;
+    testText.textContent = "Aperte gravar na câmera traseira do celular e fale normalmente.";
+    stopTest();
+    testTimer = setInterval(function(){
+      n--;
+      if(n > 0){ testCount.textContent = n; return; }
+      stopTest();
+      testCount.textContent = "Pronto";
+      testText.textContent = "Pare a gravação no celular e confira o teste: " +
+        "cabeça no enquadramento, faixa de baixo livre para a legenda, luz no " +
+        "rosto e áudio limpo. Se estiver bom, volte ao checklist ou comece a leitura.";
+    }, 1000);
+  });
+  btnBlockPrev.addEventListener("click", function(){ showBlock(blockIndex - 1); });
+  btnBlockNext.addEventListener("click", function(){ showBlock(blockIndex + 1); });
+  btnBlockPlay.addEventListener("click", function(){
+    checklistEl.hidden = true;
+    setBlockPlaying(!blockPlaying);
+  });
+  btnBlockChecklist.addEventListener("click", function(){
+    checklistEl.hidden = !checklistEl.hidden;
+    if(!checklistEl.hidden) setBlockPlaying(false);
+  });
+
   btnCamera.addEventListener("click", toggleCamera);
   btnFlip.addEventListener("click", flipCamera);
   btnRecord.addEventListener("click", recordFlow);
@@ -1170,6 +1590,12 @@
       if(e.key==="Escape") e.target.blur();
       return;
     }
+    if(document.body.classList.contains("block-mode")){
+      if(e.code==="Space"){ e.preventDefault(); setBlockPlaying(!blockPlaying); }
+      else if(e.key==="ArrowRight"){ e.preventDefault(); showBlock(blockIndex+1); }
+      else if(e.key==="ArrowLeft"){ e.preventDefault(); showBlock(blockIndex-1); }
+      return;
+    }
     if(e.code==="Space"){ e.preventDefault(); toggle(); }
     else if(e.key==="ArrowUp"){ e.preventDefault();
       speedEl.value = Math.min(110, speed()+4); syncSpeed(); }
@@ -1193,6 +1619,7 @@
   }
 
   editor.value = ROTEIRO;
+  updateQualityUI();
   renderScript(ROTEIRO);
   syncSpeed();
   measure();
