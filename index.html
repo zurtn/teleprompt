@@ -355,7 +355,7 @@
     <strong id="docTitle">Dívida a 92,1% do PIB — e o Japão e os EUA?</strong>
     <span>Confira o enquadramento primeiro: cabeça no oval, olhos na linha dourada, faixa de baixo livre. Depois mostre o texto ou toque em Gravar.</span>
   </div>
-  <span class="verbadge" aria-label="versão 13">v13</span>
+  <span class="verbadge" aria-label="versão 14">v14</span>
   <div class="actions">
     <button id="btnFrameCheck" aria-pressed="false" title="Esconde o texto para ver só o enquadramento">Esconder texto</button>
     <button id="btnEdit" aria-expanded="false" title="Velocidade, fonte, qualidade, roteiro e demais ajustes">Ajustes</button>
@@ -373,7 +373,7 @@
       <div class="guide-part shoulder-guide" aria-hidden="true"><i>OMBROS / TRONCO</i></div>
       <div class="guide-part safe-caption" aria-hidden="true"><i>LEGENDA / REELS — LIVRE</i></div>
       <div class="guide-part distance-pill" id="distancePill" role="status">Sem medição: cabeça no oval = distância boa (1,3 m)</div>
-      <span class="frame-label" id="frameLabel">9:16 · 720×1280 · v13</span>
+      <span class="frame-label" id="frameLabel">9:16 · 720×1280 · v14</span>
     </div>
     <div class="script-window" id="scriptWindow">
       <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
@@ -445,7 +445,7 @@
   <p class="hint" style="margin:8px 0 0">Separe os blocos com uma linha em branco: cada bloco vira um parágrafo na rolagem e um bloco numerado no modo 2ª tela. Escreva do jeito que você fala.</p>
   <div class="row">
     <button id="btnApply" class="primary">Usar este texto</button>
-    <button id="btnRestore">Restaurar roteiro v2 (dívida 92,1%)</button>
+    <button id="btnRestore">Restaurar versão curta (dívida 92,1%)</button>
     <span class="hint" id="wordCount"></span>
   </div>
 
@@ -525,18 +525,16 @@
 
   var ROTEIRO = [
     "92,1% do PIB. É até onde a dívida do Brasil vai subir, segundo o próprio Tesouro Nacional, num estudo que saiu ontem, dia 28.",
-    "E presta atenção no detalhe: esse é o cenário bom. É o cenário em que o governo cumpre todas as metas que ele mesmo colocou.",
-    "Pra quem não vive disso: PIB é tudo que o Brasil produz num ano. A dívida fecha 2026 em 83,8% disso, e o pico de 92,1% vem em 2031. Ou seja, o governo vai dever quase tudo que o país inteiro produz num ano.",
-    "Aí sempre aparece alguém e fala: \"mas e o Japão? E os Estados Unidos?\" Boa pergunta. Pelos números comparáveis do FMI, o Japão deve uns 199% do PIB e os Estados Unidos, uns 127%. Bem mais que o Brasil.",
-    "Só que dívida não se mede só pelo tamanho. Se mede pelo preço que tu pagas para carregar ela. E aí a conversa muda completamente.",
-    "Olha a taxa básica de juros de cada um hoje. Japão: 1,5% ao ano, e isso é o maior nível deles em 31 anos. Estados Unidos: entre 4% e 4,25%. Brasil: Selic em 13,75%.",
-    "Traduzindo: de cada R$ 100,00 que o país produz, o Brasil separa uns R$ 7,80 só para pagar juros líquidos da dívida. Os Estados Unidos separam uns R$ 3,60. O Japão, nessa conta líquida, quase nada: uns R$ 0,20.",
-    "É igual a duas pessoas. Uma deve R$ 199 mil, mas pegou o dinheiro barato, por prazo longo, e paga uma parcela pequena. A outra deve bem menos, mas pegou caro, e metade da dívida dela sobe junto com a taxa de juros. Quem tu achas que dorme mais tranquilo?",
-    "Porque aqui no Brasil, mais da metade da dívida federal acompanha a Selic. O custo médio dessa dívida está em 12,72% ao ano, e o prazo médio é de só uns 4 anos. Subiu o juro, a conta sobe junto, e rápido.",
-    "O Japão deve em iene, para credor dentro do próprio Japão, e quase metade da dívida está no banco central japonês. Os Estados Unidos devem em dólar, a moeda que o mundo inteiro usa como reserva. O real não tem esse privilégio.",
-    "Por isso o Tesouro projeta só de juros 9,6% do PIB em 2026, revisou a trajetória da dívida para cima em uns 4 pontos do PIB contra junho, e mesmo cumprindo as metas só vê a dívida cair a partir de 2032. Se não vier medida nova de arrecadação, o cenário alternativo leva a dívida para 96,6% do PIB em 2033.",
-    "Então o problema do Brasil não é só dever muito. É dever caro, historicamente caro, e por muito tempo. A conta não some: ela vira crédito mais caro e pressão por mais imposto sobre quem produz.",
-    "A pergunta é simples: tu achas que o governo cumpre todas as metas até 2031, ou a gente está olhando para o cenário otimista e chamando ele de plano? Me conta aqui nos comentários."
+    "E presta atenção: esse é o cenário bom. É o cenário em que o governo cumpre todas as metas que ele mesmo colocou.",
+    "PIB é tudo que o Brasil produz num ano. A dívida fecha 2026 em 83,8% disso e chega a 92,1% em 2031. O governo vai dever quase tudo que o país inteiro produz num ano.",
+    "Aí alguém fala: \"mas e o Japão? E os Estados Unidos?\" Pelos números comparáveis do FMI, o Japão deve uns 199% do PIB e os Estados Unidos, uns 127%. Bem mais que o Brasil.",
+    "Só que dívida não se mede só pelo tamanho. Se mede pelo preço para carregar ela. Taxa básica hoje: Japão, 1,5% ao ano, o maior nível deles em 31 anos. Estados Unidos, entre 4% e 4,25%. Brasil, Selic em 13,75%.",
+    "De cada R$ 100,00 que o país produz, o Brasil separa uns R$ 7,80 só para juros líquidos da dívida. Os Estados Unidos, uns R$ 3,60. O Japão, nessa conta líquida, quase nada: uns R$ 0,20.",
+    "Aqui, mais da metade da dívida federal acompanha a Selic, o custo médio está em 12,72% ao ano e o prazo médio é de só uns 4 anos. Subiu o juro, a conta sobe junto, e rápido.",
+    "O Japão deve em iene, para credor dentro do próprio Japão, com quase metade da dívida no banco central japonês. Os Estados Unidos devem em dólar, a moeda de reserva do mundo. O real não tem esse privilégio.",
+    "Por isso o Tesouro projeta só de juros 9,6% do PIB em 2026, revisou a dívida para cima em uns 4 pontos do PIB contra junho e só vê queda a partir de 2032. Sem medida nova de arrecadação, o cenário alternativo leva a dívida a 96,6% do PIB em 2033.",
+    "O problema do Brasil não é só dever muito. É dever caro, historicamente caro. E a conta não some: vira crédito mais caro e pressão por mais imposto sobre quem produz.",
+    "Tu achas que o governo cumpre todas as metas até 2031, ou a gente está olhando para o cenário otimista e chamando ele de plano? Me conta aqui nos comentários."
   ].join("\n\n");
 
   var stage = document.getElementById("stage"),
@@ -1475,7 +1473,7 @@
     btnQualityLight.setAttribute("aria-pressed", quality === "light");
     btnQualityHigh.setAttribute("aria-pressed", quality === "high");
     var q = qualityDims();
-    frameLabel.textContent = "9:16 · " + q.w + "×" + q.h + " · v13";
+    frameLabel.textContent = "9:16 · " + q.w + "×" + q.h + " · v14";
   }
   function setQuality(q){
     if(q === quality) return;
