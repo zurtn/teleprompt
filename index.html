@@ -281,6 +281,9 @@
   .topbar button[aria-pressed="true"], .transport button[aria-pressed="true"]{
     background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
   .transport .play{min-width:92px; height:50px}
+  .transport .rec-info{align-self:center; padding:0 4px; font-size:12.5px;
+    font-weight:600; color:var(--muted); white-space:nowrap;
+    font-variant-numeric:tabular-nums}
   .panel{background:rgba(10,13,18,.97); max-height:82dvh; border-radius:20px 20px 0 0}
   .panel .stats{margin-top:8px}
   .fade{display:none}
@@ -352,7 +355,7 @@
     <strong id="docTitle">Dívida a 92,1% do PIB — e o Japão e os EUA?</strong>
     <span>Confira o enquadramento primeiro: cabeça no oval, olhos na linha dourada, faixa de baixo livre. Depois mostre o texto ou toque em Gravar.</span>
   </div>
-  <span class="verbadge" aria-label="versão 12">v12</span>
+  <span class="verbadge" aria-label="versão 13">v13</span>
   <div class="actions">
     <button id="btnFrameCheck" aria-pressed="false" title="Esconde o texto para ver só o enquadramento">Esconder texto</button>
     <button id="btnEdit" aria-expanded="false" title="Velocidade, fonte, qualidade, roteiro e demais ajustes">Ajustes</button>
@@ -370,7 +373,7 @@
       <div class="guide-part shoulder-guide" aria-hidden="true"><i>OMBROS / TRONCO</i></div>
       <div class="guide-part safe-caption" aria-hidden="true"><i>LEGENDA / REELS — LIVRE</i></div>
       <div class="guide-part distance-pill" id="distancePill" role="status">Sem medição: cabeça no oval = distância boa (1,3 m)</div>
-      <span class="frame-label" id="frameLabel">9:16 · 720×1280 · v12</span>
+      <span class="frame-label" id="frameLabel">9:16 · 720×1280 · v13</span>
     </div>
     <div class="script-window" id="scriptWindow">
       <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
@@ -455,7 +458,7 @@
     <strong>Segura 720×1280</strong> é a qualidade que não para sozinha no Safari e já é o
     formato que o Reels entrega. <strong>Alta 1080×1920</strong> grava mais nítido, mas o
     arquivo fica maior e o Safari pode encerrar a gravação sozinho em vídeos longos; se
-    isso acontecer, o parcial é salvo. Ao parar, a resolução real do arquivo aparece na tela.
+    isso acontecer, o parcial é salvo. Ao parar, a resolução real do arquivo aparece nos controles, ao lado de Baixar vídeo.
   </p>
 
   <div class="grid">
@@ -494,7 +497,7 @@
     texto rola. A gravação <strong>não tem limite de tempo</strong> e não para sozinha quando o
     roteiro acaba: ela só termina quando você tocar em <strong>Parar</strong>. Depois, toque em
     <strong>Baixar vídeo</strong> para salvar o arquivo neste aparelho, com a resolução
-    real mostrada na tela. O texto do
+    real mostrada nos controles. O texto do
     teleprompter não entra no vídeo gravado: ele só aparece para você.
   </p>
   <p class="hint" style="margin:10px 0 0">
@@ -513,6 +516,7 @@
   <button id="btnRestart" title="Voltar ao início">Reiniciar</button>
   <a id="btnDownload" class="btnlink" href="#" download hidden>Baixar vídeo</a>
   <button id="btnWatch" hidden>Assistir</button>
+  <span class="rec-info" id="recInfo" role="status" aria-live="polite" hidden></span>
 </footer>
 
 <script>
@@ -574,6 +578,7 @@
       btnRecord = document.getElementById("btnRecord"),
       btnDownload = document.getElementById("btnDownload"),
       btnWatch = document.getElementById("btnWatch"),
+      recInfoEl = document.getElementById("recInfo"),
       recIndicator = document.getElementById("recIndicator"),
       recTimeEl = document.getElementById("recTime"),
       camStatusEl = document.getElementById("camStatus"),
@@ -948,6 +953,11 @@
     if(!sticky) statusTimer = setTimeout(function(){
       camStatusEl.classList.remove("show");
     }, 8000);
+  }
+  function hideStatus(){
+    clearTimeout(statusTimer);
+    camStatusEl.classList.remove("show");
+    camStatusEl.textContent = "";
   }
 
   function qualityDims(){
@@ -1388,16 +1398,17 @@
   }
 
   function finalizeRecording(unexpected){
-    var prefix = (unexpected || recInterrupted)
-      ? "A gravação foi interrompida pelo navegador, mas o arquivo foi salvo. "
-      : "";
+    var interrupted = !!(unexpected || recInterrupted);
     stopVerticalCanvas();
     releaseWakeLock();
     var type = (recorder && recorder.mimeType) || ("video/" + lastVideoExt);
     var blob = new Blob(recChunks, { type: type });
     recChunks = [];
     if(!blob.size){
-      showStatus("A gravação saiu vazia. Tente gravar de novo.", true);
+      hideStatus();
+      recInfoEl.textContent = "gravação vazia · tente de novo";
+      recInfoEl.hidden = false;
+      showControls();
       return;
     }
     if(lastVideoUrl) URL.revokeObjectURL(lastVideoUrl);
@@ -1410,10 +1421,15 @@
     btnDownload.hidden = false;
     btnWatch.hidden = false;
     var dur = fmtTime((Date.now()-recStartedAt)/1000);
-    showStatus(prefix + "Gravação pronta (" + dur + "). Conferindo o formato do arquivo...", true);
+    /* sem aviso sobreposto ao parar: limpa qualquer status anterior e
+       mostra só resolução e duração dentro da barra de controles */
+    hideStatus();
+    recInfoEl.textContent = (interrupted ? "parcial salvo · " : "") +
+      (recSize ? recSize + " · " : "") + dur;
+    recInfoEl.hidden = false;
     showControls();
-    /* lê as dimensões reais do arquivo gravado e mostra na tela, para
-       confirmar o vertical antes de baixar */
+    /* lê as dimensões reais do arquivo gravado e atualiza a barra de
+       controles, para confirmar o vertical antes de baixar */
     var probe = document.createElement("video");
     probe.muted = true;
     probe.playsInline = true;
@@ -1424,13 +1440,11 @@
       reported = true;
       var w = probe.videoWidth, h = probe.videoHeight;
       if(w && h)
-        showStatus(prefix + "Gravação pronta em " + (h > w ? "vertical " : "horizontal ") +
-          w + "×" + h + " (" + dur + "). Toque em Baixar vídeo para salvar " +
-          "o arquivo neste aparelho.", true);
-      else
-        showStatus(prefix + "Gravação pronta" + (recSize ? " em " + recSize : "") +
-          " (" + dur + "). Toque em Baixar vídeo para salvar o arquivo " +
-          "neste aparelho.", true);
+        recInfoEl.textContent = (interrupted ? "parcial salvo · " : "") +
+          w + "×" + h + (h > w ? " vertical" : " horizontal") + " · " + dur;
+      else if(recSize)
+        recInfoEl.textContent = (interrupted ? "parcial salvo · " : "") +
+          recSize + " · " + dur;
     };
     probe.onloadedmetadata = report;
     probe.onerror = report;
@@ -1461,7 +1475,7 @@
     btnQualityLight.setAttribute("aria-pressed", quality === "light");
     btnQualityHigh.setAttribute("aria-pressed", quality === "high");
     var q = qualityDims();
-    frameLabel.textContent = "9:16 · " + q.w + "×" + q.h + " · v12";
+    frameLabel.textContent = "9:16 · " + q.w + "×" + q.h + " · v13";
   }
   function setQuality(q){
     if(q === quality) return;
