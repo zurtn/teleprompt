@@ -355,7 +355,7 @@
     <strong id="docTitle">Dívida a 92,1% do PIB — e o Japão e os EUA?</strong>
     <span>Confira o enquadramento primeiro: cabeça no oval, olhos na linha dourada, faixa de baixo livre. Depois mostre o texto ou toque em Gravar.</span>
   </div>
-  <span class="verbadge" aria-label="versão 14">v14</span>
+  <span class="verbadge" aria-label="versão 15">v15</span>
   <div class="actions">
     <button id="btnFrameCheck" aria-pressed="false" title="Esconde o texto para ver só o enquadramento">Esconder texto</button>
     <button id="btnEdit" aria-expanded="false" title="Velocidade, fonte, qualidade, roteiro e demais ajustes">Ajustes</button>
@@ -373,7 +373,7 @@
       <div class="guide-part shoulder-guide" aria-hidden="true"><i>OMBROS / TRONCO</i></div>
       <div class="guide-part safe-caption" aria-hidden="true"><i>LEGENDA / REELS — LIVRE</i></div>
       <div class="guide-part distance-pill" id="distancePill" role="status">Sem medição: cabeça no oval = distância boa (1,3 m)</div>
-      <span class="frame-label" id="frameLabel">9:16 · 720×1280 · v14</span>
+      <span class="frame-label" id="frameLabel">9:16 · 720×1280 · v15</span>
     </div>
     <div class="script-window" id="scriptWindow">
       <div class="scroller" id="scroller"><div class="script" id="script"></div></div>
@@ -445,7 +445,7 @@
   <p class="hint" style="margin:8px 0 0">Separe os blocos com uma linha em branco: cada bloco vira um parágrafo na rolagem e um bloco numerado no modo 2ª tela. Escreva do jeito que você fala.</p>
   <div class="row">
     <button id="btnApply" class="primary">Usar este texto</button>
-    <button id="btnRestore">Restaurar versão curta (dívida 92,1%)</button>
+    <button id="btnRestore">Restaurar roteiro do Diego (dívida 92,1%)</button>
     <span class="hint" id="wordCount"></span>
   </div>
 
@@ -524,17 +524,17 @@
   "use strict";
 
   var ROTEIRO = [
-    "92,1% do PIB. É até onde a dívida do Brasil vai subir, segundo o próprio Tesouro Nacional, num estudo que saiu ontem, dia 28.",
-    "E presta atenção: esse é o cenário bom. É o cenário em que o governo cumpre todas as metas que ele mesmo colocou.",
-    "PIB é tudo que o Brasil produz num ano. A dívida fecha 2026 em 83,8% disso e chega a 92,1% em 2031. O governo vai dever quase tudo que o país inteiro produz num ano.",
-    "Aí alguém fala: \"mas e o Japão? E os Estados Unidos?\" Pelos números comparáveis do FMI, o Japão deve uns 199% do PIB e os Estados Unidos, uns 127%. Bem mais que o Brasil.",
-    "Só que dívida não se mede só pelo tamanho. Se mede pelo preço para carregar ela. Taxa básica hoje: Japão, 1,5% ao ano, o maior nível deles em 31 anos. Estados Unidos, entre 4% e 4,25%. Brasil, Selic em 13,75%.",
-    "De cada R$ 100,00 que o país produz, o Brasil separa uns R$ 7,80 só para juros líquidos da dívida. Os Estados Unidos, uns R$ 3,60. O Japão, nessa conta líquida, quase nada: uns R$ 0,20.",
-    "Aqui, mais da metade da dívida federal acompanha a Selic, o custo médio está em 12,72% ao ano e o prazo médio é de só uns 4 anos. Subiu o juro, a conta sobe junto, e rápido.",
-    "O Japão deve em iene, para credor dentro do próprio Japão, com quase metade da dívida no banco central japonês. Os Estados Unidos devem em dólar, a moeda de reserva do mundo. O real não tem esse privilégio.",
-    "Por isso o Tesouro projeta só de juros 9,6% do PIB em 2026, revisou a dívida para cima em uns 4 pontos do PIB contra junho e só vê queda a partir de 2032. Sem medida nova de arrecadação, o cenário alternativo leva a dívida a 96,6% do PIB em 2033.",
-    "O problema do Brasil não é só dever muito. É dever caro, historicamente caro. E a conta não some: vira crédito mais caro e pressão por mais imposto sobre quem produz.",
-    "Tu achas que o governo cumpre todas as metas até 2031, ou a gente está olhando para o cenário otimista e chamando ele de plano? Me conta aqui nos comentários."
+    "A dívida do Brasil vai bater 92,1% do PIB. E esse é o cenário bom.",
+    "Quem diz é o próprio Tesouro, num relatório que saiu ontem. E a conta só dá isso se o governo cumprir as metas e ainda fizer um esforço extra, cortando gasto ou arrecadando mais. Sem esse esforço, passa de 96%.",
+    "\"Ah, mas o Japão deve o dobro!\" Deve mesmo. Na régua do FMI, o Japão deve 199% do PIB. Os Estados Unidos, 127%. O Brasil, 97%.",
+    "Então por que o problema é aqui? Porque dívida não pesa só pelo tamanho. Pesa pelo juro.",
+    "De cada 100 reais que o país produz, quanto vai só para juro da dívida? Japão: uns 20 centavos. Estados Unidos: 3 reais e 60. Brasil: 7 reais e 80.",
+    "A gente deve metade do que o Japão deve, e paga muito mais juro.",
+    "A taxa básica lá é 1,5% ao ano. Aqui, 13,75%. E mais da metade da dívida federal acompanha a Selic. Juro alto, a conta engorda rápido.",
+    "O Japão deve quase tudo para dentro de casa, boa parte para o próprio banco central. Os Estados Unidos emitem a moeda que o mundo usa como reserva. O Brasil não tem nenhuma dessas duas vantagens. Tem que pagar caro.",
+    "E isso chega em você: no crédito mais caro e no imposto. O pacote fiscal que acabou de ser aprovado já traz tributação nova até para LCI e LCA. Ele ficou fora dessa conta do Tesouro. Pode ajudar, mas não resolve o juro sozinho.",
+    "O problema do Brasil não é só dever muito. É dever caro.",
+    "Você acredita que o governo cumpre tudo isso até 2031? Comenta sim ou não, e me diz por quê."
   ].join("\n\n");
 
   var stage = document.getElementById("stage"),
@@ -1473,7 +1473,7 @@
     btnQualityLight.setAttribute("aria-pressed", quality === "light");
     btnQualityHigh.setAttribute("aria-pressed", quality === "high");
     var q = qualityDims();
-    frameLabel.textContent = "9:16 · " + q.w + "×" + q.h + " · v14";
+    frameLabel.textContent = "9:16 · " + q.w + "×" + q.h + " · v15";
   }
   function setQuality(q){
     if(q === quality) return;
